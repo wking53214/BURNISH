@@ -14,7 +14,7 @@ import pytest
 from burnish import cli
 from burnish.checks import check_tree, checkable_files
 from burnish.critic import PoetryCritic
-from burnish.drift import check_tree_claims
+from burnish.verify.drift import check_tree_claims
 from burnish.files import pyproject_problem, python_files
 from burnish.narrative import inspect_tree
 

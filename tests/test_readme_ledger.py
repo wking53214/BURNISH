@@ -10,7 +10,7 @@ import tomllib
 from pathlib import Path
 
 from burnish.checks import CHECK_IDS
-from burnish.drift import check_test_claims
+from burnish.verify.drift import check_test_claims
 from burnish.readme_critic import Tier
 
 ROOT = Path(__file__).resolve().parent.parent

@@ -12,7 +12,7 @@ import pytest
 
 from burnish import cli
 from burnish.critic import PoetryCritic
-from burnish.drift import check_tree_claims, claims_held_by_extras
+from burnish.verify.drift import check_tree_claims, claims_held_by_extras
 
 PIN = "cns @ git+https://github.com/example/CNS.git@v2.3.0"
 

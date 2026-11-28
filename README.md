@@ -10,7 +10,7 @@ What makes code beautiful, written down, checked, and applied to itself.
 
 [Install](#install) | [Usage](#usage) | [What works](#what-works-and-what-shows-it) | [What does not](#what-does-not-work-or-is-not-proven) | [Known defects](#known-defects-open) | [Architecture](#architecture) | [Languages](#languages) | [FAQ](#faq) | [Design](docs/DESIGN.md) | [Criteria](docs/CRITERIA.md) | [README standard](docs/README_STANDARD.md)
 
-**Status:** version 0.5.19, alpha, maintained by one person. The Python checker, the README critic, the claims critic and the finisher are tested (see [What works](#what-works-and-what-shows-it)). The finisher tidies trailing whitespace and keeps one generated, clearly marked facts section in the README. The rewrites for names, comments and guards are designed and **not built**; see [What does not work](#what-does-not-work-or-is-not-proven).
+**Status:** version 0.5.20, alpha, maintained by one person. The Python checker, the README critic, the claims critic and the finisher are tested (see [What works](#what-works-and-what-shows-it)). The finisher tidies trailing whitespace and keeps one generated, clearly marked facts section in the README. The rewrites for names, comments and guards are designed and **not built**; see [What does not work](#what-does-not-work-or-is-not-proven).
 
 ## What this is
 
@@ -36,7 +36,7 @@ On 2026-10-08 the critic, the narrative reader and the README compiler were remo
 ## Install
 
 ```bash
-pip install git+https://github.com/wking53214/Burnish.git   # installs main, which is 0.5.19 (set 2026-11-28)
+pip install git+https://github.com/wking53214/Burnish.git   # installs main, which is 0.5.20 (set 2026-11-28)
 ```
 
 This also installs [CNS](https://github.com/wking53214/CNS), the shared data shapes Burnish reads and writes, pinned in
@@ -582,7 +582,7 @@ Found by the round-6 independent audit of the final release set on 2026-10-23 an
 
 **0.3.0** (2026-10-17)
 - *Commands said "0 finding(s)" for a path they could not read.* A missing path, a non-folder, a folder with nothing to read or an unreadable file exited 0. They now exit 2. Guard: `tests/test_cli_fail_closed.py`.
-- *A README could state a pin, a dependency list or a test count the tree contradicted, and nothing checked it.* The claims critic (`burnish/drift.py`) was added. Guard: `tests/test_drift.py`.
+- *A README could state a pin, a dependency list or a test count the tree contradicted, and nothing checked it.* The claims critic (now `burnish/verify/drift.py`) was added. Guard: `tests/test_drift.py`.
 - *`mypy` and `ruff` found errors* (typing gaps in the package and tests, one unused import) and neither was a gate. Both are fixed and both run in CI. Two narrow, commented `# type: ignore[arg-type]` remain, in `tests/test_stable_and_careful.py` (a test that passes a bare string on purpose) and `tests/test_cli_fail_closed.py` (a wrapper that forwards its arguments unchanged). Guard: the `ruff check .` and `mypy` steps in the `python` job; no other test.
 - *A closed output pipe was reported as "cannot read a file".* Fixed in 0.3.0 for that message; the wider pipe problem was still open and was fixed in 0.3.10. No separate test.
 
@@ -623,8 +623,7 @@ narrative.py  reads the tree  │
 files.py      which files are the target's own; finds the README
 beautify.py   tidies Python source, behavior-preserving, keeps line endings
 marked.py     the markers around the only README text Burnish may write
-claims.py     the README's own test counts, checked against the measured suite
-verify/       claims verification in stages: sentences, identify, evidence, verdict, judge, Python versions, platforms, and the census of unread claims
+verify/       claims verification in stages: sentences, identify, evidence, verdict, judge, test counts and absolutes (claims), pins and dependencies (drift), Python versions, platforms, and the census of unread claims
 measured.py   reads Warden's facts; a suite that did not run is not a measurement
 textsafe.py   makes text from other tools safe to print into a README
 readme.py     compiles and finalizes the README

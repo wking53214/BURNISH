@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from burnish.claims import ABSOLUTES
+from burnish.verify.claims import ABSOLUTES
 from burnish.critic import Outcome, PoetryCritic
 from burnish.verify.census import claim_like
 

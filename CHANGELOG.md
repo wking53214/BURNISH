@@ -12,6 +12,15 @@ the true head by the commit that last wrote it.
 
 ## [Unreleased]
 
+## [0.5.20] - 2026-11-28, not tagged
+
+### Changed
+
+- The test-count and absolute checks (`claims.py`) and the pin and dependency checks (`drift.py`) moved into
+  `burnish.verify`, beside the Python version and platform checks. No behavior changed: the tests differ only in the
+  import lines, and all 51 planted repositories give the same result as in 0.5.19 (46 catches, 1 miss, 0 false alarms).
+  Code that imported `burnish.claims` or `burnish.drift` must import `burnish.verify.claims` or `burnish.verify.drift`.
+
 ## [0.5.19] - 2026-11-28, not tagged
 
 ### Added
@@ -911,7 +920,8 @@ changing the section. Nothing else about them changed.
 - The criteria as data, the Python checker (eight rules), the README standard and critic, and reference exemplars in
   Python, Rust and C++23 that read one file of test vectors.
 
-[Unreleased]: https://github.com/wking53214/Burnish/compare/ef34aac2ac468133a39a7240099d7724d702de4e...ef34aac2ac468133a39a7240099d7724d702de4e
+[Unreleased]: https://github.com/wking53214/Burnish/compare/ed2d1cd616b973ccf10adb66db92bea55d76243e...ed2d1cd616b973ccf10adb66db92bea55d76243e
+[0.5.20]: https://github.com/wking53214/Burnish/compare/ef34aac2ac468133a39a7240099d7724d702de4e...ed2d1cd616b973ccf10adb66db92bea55d76243e
 [0.5.19]: https://github.com/wking53214/Burnish/compare/cc73a4fcb5affa8fa5615f7554cabfae6c546447...ef34aac2ac468133a39a7240099d7724d702de4e
 [0.5.18]: https://github.com/wking53214/Burnish/compare/6a701d6e42b5473291cdd55b0d08f6df48ccab76...a57d4b615bfd2eb929576eeb5321d4366c1d9a43
 [0.5.17]: https://github.com/wking53214/Burnish/compare/6f9d87a76eedd51d0cbc40e393c0de966a2a05cc...a8960d5ceeffa16c1549d4a91487b4e8251bc3e2

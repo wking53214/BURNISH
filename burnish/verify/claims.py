@@ -40,8 +40,8 @@ from typing import Iterator, Optional
 
 from cns.suite import SuiteRun
 
-from .marked import prose_lines
-from .textsafe import clean
+from ..marked import prose_lines
+from ..textsafe import clean
 
 __all__ = ["TestClaim", "prose", "test_claims", "unchecked_mentions", "absolutes", "absolutes_at", "judge", "ABSOLUTES"]
 

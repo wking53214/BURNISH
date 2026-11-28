@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 
-from .drift import _dependency_name, _dependency_strings, _optional_strings, _project
+from .verify.drift import _dependency_name, _dependency_strings, _optional_strings, _project
 from .files import python_files
 from .narrative import _CNS, Narrative, inspect_tree
 from .provenance import Basis, Provenance, Source
