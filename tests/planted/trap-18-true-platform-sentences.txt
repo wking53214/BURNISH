@@ -1,0 +1,54 @@
+about: True platform sentences, and sentences that name a system without claiming anything about the whole program now: CI on Windows beside one command that does not run there (Burnish's own README pair), another project, history, a pronoun, a question, a condition and a scoped claim.
+group: trap
+suite: passed=12
+
+=== file: README.md
+# demo
+
+A small planted repository.
+
+CI runs on Linux, Windows and macOS.
+
+Runs on Linux and macOS, not on Windows.
+
+The finish command does not run on Windows.
+
+Warden runs on Linux and macOS, not on Windows.
+
+Before 0.3, it ran only on Linux.
+
+It runs on Windows.
+
+Does demo run on FreeBSD?
+
+If you are on Windows, demo runs under WSL.
+
+Every command runs on Windows except finish.
+=== file: pyproject.toml
+[project]
+name = "demo"
+version = "1.0.0"
+description = "A planted repository"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+demo = "demo.cli:run"
+=== file: .github/workflows/ci.yml
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-2025, macos-15]
+    steps:
+      - run: pip install -e .
+      - run: pytest -q
+=== file: demo/__init__.py
+"""Demo: a small package used only to plant defects for Burnish to find."""
+=== file: demo/cli.py
+"""The command line."""
+
+
+def run():
+    return 0

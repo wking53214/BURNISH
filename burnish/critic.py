@@ -33,8 +33,10 @@ from .provenance import Provenance, Source
 from .textsafe import clean
 from .verify.census import Mention, claim_like
 from .verify.evidence import read_tree
+from .verify.identify import _QUOTED as _QUOTED_WORDS
 from .verify.identify import requirement_claims
 from .verify.judge import judge_requirement
+from .verify.platform import clashes, judge_clash, judge_platform, platform_claims, read_platforms
 from .verify.pyversion import judge_version, read_versions, version_claims
 from .verify.sentences import pieces
 from .verify.verdict import State, Verdict, verdict_of_row
@@ -192,6 +194,7 @@ class PoetryCritic:
         _check_against_the_tree(nar, readme, facts, collected, notes)
         not_checked = _check_requirements(nar, readme, notes)
         _check_python_versions(nar, readme, notes)
+        not_checked += _check_platforms(nar, readme, notes)
         unchecked = unchecked_mentions(nar.readme_text)
         _check_historical_as_current(nar, readme, notes)
         _check_ownership(nar, notes)
@@ -463,25 +466,86 @@ def _check_python_versions(nar: Narrative, readme: _Readme, notes: _Notes) -> No
                 notes.unsupported.append(provenance.reason)
 
 
+def _check_platforms(nar: Narrative, readme: _Readme, notes: _Notes) -> list[Claim]:
+    """Claims about the systems the whole program runs on (see `burnish.verify.platform`).
+
+    EVIDENCE_CONTRADICTS (the README says both that it runs on a system and that it does not) makes the outcome FAIL, and
+    EVIDENCE_INSUFFICIENT makes it INCOMPLETE. A denial on its own is NOT_CHECKED: it is returned to be listed, and changes
+    no outcome.
+    """
+    if not nar.readme_exists:
+        return []
+    evidence = read_platforms(Path(nar.root))
+    claims = []
+    seen: set[tuple[int, str]] = set()
+    for piece in pieces(nar.readme_text):
+        for claim in platform_claims(piece, nar.name):
+            if (claim.line, claim.normal) not in seen:
+                seen.add((claim.line, claim.normal))
+                claims.append(claim)
+    clashing = clashes(claims)
+    not_checked: list[Claim] = []
+    for i, claim in enumerate(claims):
+        if i in clashing:
+            verdict = judge_clash(claim, clashing[i], readme.name, readme.at)
+        else:
+            verdict = judge_platform(claim, evidence)
+        provenance = replace(verdict.provenance, claim_at=readme.at(claim.line))
+        verdict = Verdict(verdict.state, provenance)
+        supported = verdict.state is State.EVIDENCE_SUPPORTS
+        agreement = {State.EVIDENCE_SUPPORTS: "agrees", State.EVIDENCE_CONTRADICTS: "disagrees"}.get(
+            verdict.state, "unconfirmed")
+        epistemic = (EpistemicState.VERIFIED if supported else
+                     EpistemicState.ASSUMED if verdict.state is State.EVIDENCE_CONTRADICTS else EpistemicState.UNKNOWN)
+        row = Claim(text=claim.words, location="README", epistemic=epistemic, supported=supported, note=provenance.reason,
+                    agreement=agreement, label=f"README claim (platform: {claim.normal})", kind="platform",
+                    provenance=provenance, verdict=verdict)
+        if verdict.state is State.NOT_CHECKED:
+            not_checked.append(row)
+            continue
+        notes.claims.append(row)
+        if verdict.state is State.EVIDENCE_CONTRADICTS:
+            notes.fail(provenance.reason)
+        elif verdict.state is State.EVIDENCE_INSUFFICIENT:
+            notes.unsupported.append(provenance.reason)
+    return not_checked
+
+
 #: The census classes a check already reads, by the kind of row that check makes. A row of that kind on a line of the
 #: sentence means the sentence was read for that class; every other class of the same sentence is still unread.
 _READ_BY = {"coverage": frozenset({"absolute"}), "security": frozenset({"absolute"}),
-            "python-version": frozenset({"python-version"})}
+            "python-version": frozenset({"python-version"}), "platform": frozenset({"platform"})}
+
+
+#: The checks whose rows hold the clause they read, so a row takes off the census only the sentence holding that clause;
+#: another sentence on the same line (a bullet written as one long line) stays listed. Other rows take off the line.
+_BY_SENTENCE = frozenset({"python-version", "platform"})
+
+
+def _plain(text: str) -> str:
+    """Text as compared for the census: asides and quotations removed, spaces collapsed, lower case."""
+    return " ".join(_QUOTED_WORDS.sub(" ", re.sub(r"\([^()]*\)", " ", text)).split()).lower()
+
+
+def _taken(rows: list[tuple[int, str]], kind: str, lines: set[int], sentence: str) -> bool:
+    """True when a row of `kind` read this sentence: on one of its lines and, for `_BY_SENTENCE` kinds, inside it."""
+    return any(line in lines and (kind not in _BY_SENTENCE or bool(text and text in sentence)) for line, text in rows)
 
 
 def _census(nar: Narrative, readme: _Readme, rows: list[Claim]) -> list[Mention]:
     """The claim-like README sentences no check read, each class a check read taken off, with README file lines."""
     if not nar.readme_exists:
         return []
-    read: dict[str, set[int]] = {}
+    read: dict[str, list[tuple[int, str]]] = {}
     for row in rows:
         if row.provenance is not None and row.provenance.claim_at.path == readme.name:
-            read.setdefault(row.kind, set()).add(row.provenance.claim_at.line)
+            read.setdefault(row.kind, []).append((row.provenance.claim_at.line, _plain(row.text)))
     out = []
     for mention in claim_like(nar.readme_text):
         lines = {readme.at(n).line for n in range(mention.line, mention.end + 1)}
+        sentence = _plain(mention.text or mention.words)
         kinds = tuple(k for k in mention.kinds
-                      if not any(lines & read.get(kind, set()) for kind in _READ_BY.get(k, frozenset())))
+                      if not any(_taken(read.get(kind, []), kind, lines, sentence) for kind in _READ_BY.get(k, frozenset())))
         if kinds:
             out.append(replace(mention, kinds=kinds, line=readme.at(mention.line).line, end=readme.at(mention.end).line))
     return out

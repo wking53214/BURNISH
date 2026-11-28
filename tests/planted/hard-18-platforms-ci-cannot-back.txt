@@ -1,0 +1,52 @@
+about: Platform claims CI cannot back: a Windows job that runs only under a condition, a self-hosted runner, and a Linux job that builds Rust and never runs the project. A system missing from the evidence is not settled, never false.
+group: hard
+suite: passed=12
+defect: README.md:5 platform
+defect: README.md:7 platform
+defect: README.md:9 platform
+
+=== file: README.md
+# demo
+
+A small planted repository.
+
+Runs on Windows.
+
+Works on macOS.
+
+Tested on Linux.
+=== file: pyproject.toml
+[project]
+name = "demo"
+version = "1.0.0"
+description = "A planted repository"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+demo = "demo.cli:run"
+=== file: .github/workflows/ci.yml
+jobs:
+  windows:
+    runs-on: windows-2025
+    if: github.event_name == 'push'
+    steps:
+      - run: pip install -e .
+      - run: pytest -q
+  mac:
+    runs-on: [self-hosted, macos]
+    steps:
+      - run: pip install -e .
+      - run: pytest -q
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: cargo test --locked
+=== file: demo/__init__.py
+"""Demo: a small package used only to plant defects for Burnish to find."""
+=== file: demo/cli.py
+"""The command line."""
+
+
+def run():
+    return 0
