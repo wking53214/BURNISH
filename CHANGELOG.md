@@ -12,6 +12,15 @@ the true head by the commit that last wrote it.
 
 ## [Unreleased]
 
+## [0.5.16] - 2026-11-28, not tagged
+
+### Fixed
+
+- Four planted repositories corrected after an independent review of the twelve entries added in 0.5.13 and 0.5.15
+  (`docs/PLANTED.md`): trap-16's README sentence now matches its code, and hard-15, trap-15 and trap-17 carry a project
+  version later than every version their history names. The answer key and the score are unchanged; the twelve entries
+  no longer await independent verification.
+
 ## [0.5.15] - 2026-11-28, not tagged
 
 ### Added
@@ -854,7 +863,8 @@ changing the section. Nothing else about them changed.
 - The criteria as data, the Python checker (eight rules), the README standard and critic, and reference exemplars in
   Python, Rust and C++23 that read one file of test vectors.
 
-[Unreleased]: https://github.com/wking53214/Burnish/compare/e4c66cc32e05903c911a29a4cf35e606ba77de14...e4c66cc32e05903c911a29a4cf35e606ba77de14
+[Unreleased]: https://github.com/wking53214/Burnish/compare/5261030fa85a523d75d7b9c599441573e464d18c...5261030fa85a523d75d7b9c599441573e464d18c
+[0.5.16]: https://github.com/wking53214/Burnish/compare/791aa65960ed791e577048c03dd6098492865b8d...5261030fa85a523d75d7b9c599441573e464d18c
 [0.5.15]: https://github.com/wking53214/Burnish/compare/dc5b577f20696d07361c53555ee8fab508e7ed0f...e4c66cc32e05903c911a29a4cf35e606ba77de14
 [0.5.14]: https://github.com/wking53214/Burnish/compare/4761e8b8fdb12c3d74b018fad358d98e918e8ac8...515e9fd69bb0e24fd5f35a71fc1a358283921e60
 [0.5.13]: https://github.com/wking53214/Burnish/compare/7e4eb38c32642ceecac7bfe7380bf99118e35bf1...5e67a8e0e373952653ede77ca5549a2bc5df9262

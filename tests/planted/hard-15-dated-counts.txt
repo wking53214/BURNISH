@@ -13,7 +13,7 @@ In the first release, 25 tests passed on 2026-01-04.
 === file: pyproject.toml
 [project]
 name = "demo"
-version = "0.1.0"
+version = "1.0.0"
 description = "A planted repository"
 dependencies = []
 === file: demo/__init__.py

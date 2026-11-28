@@ -25,14 +25,25 @@ demo = "demo.cli:run"
 === file: demo/cli.py
 """The command line."""
 
+import sys
+
 import cns
 
 
 def run():
+    if sys.argv[1:2] == ["finish"]:
+        try:
+            from .finisher import finish
+        except ImportError:
+            print("demo finish needs Warden, which is not installed", file=sys.stderr)
+            return 2
+        return finish()
     return 0 if cns else 1
 === file: demo/finisher.py
 """The one part that needs Warden."""
 
 import warden
 
-READY = warden
+
+def finish():
+    return 0 if warden else 1
