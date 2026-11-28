@@ -10,7 +10,7 @@ What makes code beautiful, written down, checked, and applied to itself.
 
 [Install](#install) | [Usage](#usage) | [What works](#what-works-and-what-shows-it) | [What does not](#what-does-not-work-or-is-not-proven) | [Known defects](#known-defects-open) | [Architecture](#architecture) | [Languages](#languages) | [FAQ](#faq) | [Design](docs/DESIGN.md) | [Criteria](docs/CRITERIA.md) | [README standard](docs/README_STANDARD.md)
 
-**Status:** version 0.5.16, alpha, maintained by one person. The Python checker, the README critic, the claims critic and the finisher are tested (see [What works](#what-works-and-what-shows-it)). The finisher tidies trailing whitespace and keeps one generated, clearly marked facts section in the README. The rewrites for names, comments and guards are designed and **not built**; see [What does not work](#what-does-not-work-or-is-not-proven).
+**Status:** version 0.5.17, alpha, maintained by one person. The Python checker, the README critic, the claims critic and the finisher are tested (see [What works](#what-works-and-what-shows-it)). The finisher tidies trailing whitespace and keeps one generated, clearly marked facts section in the README. The rewrites for names, comments and guards are designed and **not built**; see [What does not work](#what-does-not-work-or-is-not-proven).
 
 ## What this is
 
@@ -36,7 +36,7 @@ On 2026-10-08 the critic, the narrative reader and the README compiler were remo
 ## Install
 
 ```bash
-pip install git+https://github.com/wking53214/Burnish.git   # installs main, which is 0.5.16 (set 2026-11-28)
+pip install git+https://github.com/wking53214/Burnish.git   # installs main, which is 0.5.17 (set 2026-11-28)
 ```
 
 This also installs [CNS](https://github.com/wking53214/CNS), the shared data shapes Burnish reads and writes, pinned in
@@ -199,7 +199,8 @@ Four kinds of sentence are checked against the tree, not just against the README
 - **What the program needs.** A sentence saying the program needs a package ("every command imports Warden and stops
   without it") or runs without one ("the tool runs without requests installed") is compared with what the entry points
   in `[project.scripts]` load at start, following the project's own imports. A route behind a `try` that expects the
-  import to fail counts as optional. The claim is called false only on a complete reading: every module on the way
+  import to fail counts as optional, unless the `try`'s handler stops the program (raise, `sys.exit`, `exit`, `quit`);
+  then the import counts as loaded at start, or as inside a function if it is in one. The claim is called false only on a complete reading: every module on the way
   parsed, no import by name, and no unguarded import inside a function; otherwise it is reported as not settled. A
   sentence about one part, with nothing said about the rest, or whose subject is only "it", is listed under "Identified,
   not checked" and changes no outcome. History, rules, wishes and quotations are not read as claims.
@@ -402,6 +403,9 @@ Each line names the test, the CI job (`.github/workflows/ci.yml`: `python` on 3.
 ## What broke and how it was fixed
 
 Newest first. Each entry says what was wrong, how it was found when that is known, the version that fixed it, and what now stops it coming back: a named test, or "no test yet". The sources are `CHANGELOG.md`, `git log` and the tests. Where a fix was incomplete or wrong, the entry says so. Open problems are under "Known defects (open)". Before 0.3.0 the version string stayed 0.2.0 while the work went on, so the entries under 0.2.0 carry the dates and commits of the fixes.
+
+**0.5.17** (2026-11-28)
+- *A program that quits without a package was read as running without it.* A `try` around `import warden` counted as a guard even when its handler called `sys.exit`, so "the tool runs without warden installed" was SUPPORTED for a program that cannot start without Warden. Found by red-teaming the guard rule. Now a handler that stops unconditionally is no guard. Guard: `tests/test_guard_that_stops.py::test_a_guard_that_exits_at_start_means_the_package_is_needed`.
 
 **0.5.16** (2026-11-28)
 - *A planted trap held a false sentence, and three planted histories named versions later than their project.* trap-16 said only `demo finish` loads the finisher while its demo had no `finish` command, so it passed only because the pronoun rule skipped it; hard-15, trap-15 and trap-17 gave version 0.1.0 while their history named later versions. Found by the independent review of the twelve unverified entries (`docs/PLANTED.md`). The cases now match their code and their history; the key and the score are unchanged. Guard: `tests/test_planted.py`.

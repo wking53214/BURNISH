@@ -12,6 +12,19 @@ the true head by the commit that last wrote it.
 
 ## [Unreleased]
 
+## [0.5.17] - 2026-11-28, not tagged
+
+### Fixed
+
+- A `try` around an import whose handler stops the program (raise, sys.exit, exit, quit, os._exit) no longer makes the
+  package optional (the owner's choice A of 2026-11-28, with its note C). At start the package now counts as loaded, so
+  "the tool runs without warden installed" is contradicted when the program quits without Warden; it was SUPPORTED.
+  Inside a function such a route is deferred, so the claim is not settled. A handler that goes on (a fallback, a
+  message, a return), or stops only under a condition, is still a guard, so a guard still wins over the function it
+  sits in. Found by red-teaming the guard rule.
+- `tests/test_guard_that_stops.py` (6, written failing first) and one planted repository, catch-14, which awaits
+  independent verification.
+
 ## [0.5.16] - 2026-11-28, not tagged
 
 ### Fixed
@@ -863,7 +876,8 @@ changing the section. Nothing else about them changed.
 - The criteria as data, the Python checker (eight rules), the README standard and critic, and reference exemplars in
   Python, Rust and C++23 that read one file of test vectors.
 
-[Unreleased]: https://github.com/wking53214/Burnish/compare/5261030fa85a523d75d7b9c599441573e464d18c...5261030fa85a523d75d7b9c599441573e464d18c
+[Unreleased]: https://github.com/wking53214/Burnish/compare/a8960d5ceeffa16c1549d4a91487b4e8251bc3e2...a8960d5ceeffa16c1549d4a91487b4e8251bc3e2
+[0.5.17]: https://github.com/wking53214/Burnish/compare/6f9d87a76eedd51d0cbc40e393c0de966a2a05cc...a8960d5ceeffa16c1549d4a91487b4e8251bc3e2
 [0.5.16]: https://github.com/wking53214/Burnish/compare/791aa65960ed791e577048c03dd6098492865b8d...5261030fa85a523d75d7b9c599441573e464d18c
 [0.5.15]: https://github.com/wking53214/Burnish/compare/dc5b577f20696d07361c53555ee8fab508e7ed0f...e4c66cc32e05903c911a29a4cf35e606ba77de14
 [0.5.14]: https://github.com/wking53214/Burnish/compare/4761e8b8fdb12c3d74b018fad358d98e918e8ac8...515e9fd69bb0e24fd5f35a71fc1a358283921e60

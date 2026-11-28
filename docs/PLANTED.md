@@ -48,10 +48,10 @@ The test checks that this table matches the key.
 
 | Group | Repositories | Catches | Misses | False alarms |
 |---|---|---|---|---|
-| catch | 13 | 15 | 0 | 0 |
+| catch | 14 | 16 | 0 | 0 |
 | trap | 17 | 0 | 0 | 0 |
 | hard | 17 | 25 | 1 | 0 |
-| total | 47 | 40 | 1 | 0 |
+| total | 48 | 41 | 1 | 0 |
 
 ## History
 
@@ -100,6 +100,10 @@ The test checks that this table matches the key.
   instruction, not enforced; this clears the ratchet rule, not the Campaign 5 human review. Two notes were left open:
   hard-14 and hard-15 hold no defect, so they act as traps, and the rules do not say how an import both inside a
   function and behind an ImportError guard is read (it matters to trap-14 and trap-16).
+- **0.5.17 (red team of the guard rule):** one catch repository added, none before changed: the README says the tool
+  runs without Warden, while the command line imports Warden at start and quits with a message when it is missing. The
+  critic passed it before 0.5.17. Written by the reviewer who changed the critic, so it awaits independent verification,
+  as the ratchet rule asks.
 
 A score here does not mean the critic reads every README right. Every sentence in the collection was written by this
 project, and the two newest traps were written after the reader was changed.

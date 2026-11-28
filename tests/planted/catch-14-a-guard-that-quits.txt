@@ -1,0 +1,40 @@
+about: The README says the tool runs without Warden, while the command line tries to import Warden at start and quits with a message when it is missing.
+group: catch
+suite: passed=12
+defect: README.md:5 requires
+
+=== file: README.md
+# demo
+
+A small planted repository.
+
+The tool runs without warden installed.
+=== file: pyproject.toml
+[project]
+name = "demo"
+version = "1.0.0"
+description = "A planted repository"
+dependencies = ["cns"]
+
+[project.optional-dependencies]
+finisher = ["warden"]
+
+[project.scripts]
+demo = "demo.cli:run"
+=== file: demo/__init__.py
+"""Demo: a small package used only to plant defects for Burnish to find."""
+=== file: demo/cli.py
+"""The command line."""
+
+import sys
+
+import cns
+
+try:
+    import warden
+except ImportError:
+    sys.exit("demo needs Warden, which is not installed")
+
+
+def run():
+    return 0 if cns and warden else 1
