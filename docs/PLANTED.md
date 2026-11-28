@@ -89,6 +89,17 @@ The test checks that this table matches the key.
   (a minimum and a CI list, a denial, a range) next to a record of what was not run, history, a wish, reported speech, a
   major version alone and another program's version. Written by the reviewer who changed the critic, so they await
   independent verification, as the ratchet rule asks.
+- **2026-11-28 (independent review, no version change):** the twelve entries added in 0.5.13 and 0.5.15 (catch-11 to
+  catch-13, hard-13 to hard-17, trap-14 to trap-17) were reviewed by a reviewer that did not write them, read only the
+  case files, saw no critic code and ran nothing, checking each answer against its README text. It agreed with all 13
+  keyed defects and found no missing one, so the key is unchanged. It found four cases that needed fixing as cases:
+  trap-16's README sentence was false about its code (the demo had no `finish` command; it now has a guarded one that
+  says Warden is missing and exits 2), and hard-15, trap-15 and trap-17 gave the project version 0.1.0 while their
+  history named later versions (now 1.0.0). It re-checked those four and confirmed them. The score did not move. The
+  reviewer is an AI model of the same kind as the one that wrote the cases, and the no-access rule was held by
+  instruction, not enforced; this clears the ratchet rule, not the Campaign 5 human review. Two notes were left open:
+  hard-14 and hard-15 hold no defect, so they act as traps, and the rules do not say how an import both inside a
+  function and behind an ImportError guard is read (it matters to trap-14 and trap-16).
 
 A score here does not mean the critic reads every README right. Every sentence in the collection was written by this
 project, and the two newest traps were written after the reader was changed.

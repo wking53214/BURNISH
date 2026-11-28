@@ -10,7 +10,7 @@ What makes code beautiful, written down, checked, and applied to itself.
 
 [Install](#install) | [Usage](#usage) | [What works](#what-works-and-what-shows-it) | [What does not](#what-does-not-work-or-is-not-proven) | [Known defects](#known-defects-open) | [Architecture](#architecture) | [Languages](#languages) | [FAQ](#faq) | [Design](docs/DESIGN.md) | [Criteria](docs/CRITERIA.md) | [README standard](docs/README_STANDARD.md)
 
-**Status:** version 0.5.15, alpha, maintained by one person. The Python checker, the README critic, the claims critic and the finisher are tested (see [What works](#what-works-and-what-shows-it)). The finisher tidies trailing whitespace and keeps one generated, clearly marked facts section in the README. The rewrites for names, comments and guards are designed and **not built**; see [What does not work](#what-does-not-work-or-is-not-proven).
+**Status:** version 0.5.16, alpha, maintained by one person. The Python checker, the README critic, the claims critic and the finisher are tested (see [What works](#what-works-and-what-shows-it)). The finisher tidies trailing whitespace and keeps one generated, clearly marked facts section in the README. The rewrites for names, comments and guards are designed and **not built**; see [What does not work](#what-does-not-work-or-is-not-proven).
 
 ## What this is
 
@@ -36,7 +36,7 @@ On 2026-10-08 the critic, the narrative reader and the README compiler were remo
 ## Install
 
 ```bash
-pip install git+https://github.com/wking53214/Burnish.git   # installs main, which is 0.5.15 (set 2026-11-28)
+pip install git+https://github.com/wking53214/Burnish.git   # installs main, which is 0.5.16 (set 2026-11-28)
 ```
 
 This also installs [CNS](https://github.com/wking53214/CNS), the shared data shapes Burnish reads and writes, pinned in
@@ -402,6 +402,9 @@ Each line names the test, the CI job (`.github/workflows/ci.yml`: `python` on 3.
 ## What broke and how it was fixed
 
 Newest first. Each entry says what was wrong, how it was found when that is known, the version that fixed it, and what now stops it coming back: a named test, or "no test yet". The sources are `CHANGELOG.md`, `git log` and the tests. Where a fix was incomplete or wrong, the entry says so. Open problems are under "Known defects (open)". Before 0.3.0 the version string stayed 0.2.0 while the work went on, so the entries under 0.2.0 carry the dates and commits of the fixes.
+
+**0.5.16** (2026-11-28)
+- *A planted trap held a false sentence, and three planted histories named versions later than their project.* trap-16 said only `demo finish` loads the finisher while its demo had no `finish` command, so it passed only because the pronoun rule skipped it; hard-15, trap-15 and trap-17 gave version 0.1.0 while their history named later versions. Found by the independent review of the twelve unverified entries (`docs/PLANTED.md`). The cases now match their code and their history; the key and the score are unchanged. Guard: `tests/test_planted.py`.
 
 **0.5.15** (2026-11-28)
 - *A README could claim a Python version pip refuses, and pass.* "Works on Python 3.9 or newer" next to `requires-python = ">=3.11"` ended PASS, listed only as unread. Found by pressure-testing 0.5.14 for Campaign 2, part 3. Now pip's range is compared with the claim and such a claim is contradicted. Guard: `tests/test_python_version_claims.py::test_a_floor_below_requires_python_is_contradicted`.
