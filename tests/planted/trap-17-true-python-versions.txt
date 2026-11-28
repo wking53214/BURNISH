@@ -1,0 +1,55 @@
+about: True Python version claims, and sentences that name a Python version without claiming anything about the program now.
+group: trap
+suite: passed=12
+
+=== file: README.md
+# demo
+
+A small planted repository.
+
+Python 3.11 or newer; CI runs 3.11, 3.12 and 3.13.
+
+Python 2 is not supported.
+
+Supports Python 3.11 to 3.13.
+
+Not run: CI on GitHub, Python 3.9 and 3.10, the Rust jobs.
+
+Before 0.3, it ran on Python 3.8.
+
+We plan to support Python 3.9.
+
+The old README claimed it works on Python 3.7.
+
+Works on Python 3.
+
+Python 3.11 with CNS 3.2 is the pair we use.
+=== file: pyproject.toml
+[project]
+name = "demo"
+version = "0.1.0"
+description = "A planted repository"
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+[project.scripts]
+demo = "demo.cli:run"
+=== file: .github/workflows/ci.yml
+jobs:
+  test:
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+=== file: demo/__init__.py
+"""Demo: a small package used only to plant defects for Burnish to find."""
+=== file: demo/cli.py
+"""The command line."""
+
+
+def run():
+    return 0

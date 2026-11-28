@@ -1,0 +1,49 @@
+about: Python version claims a cap contradicts, CI cannot back (a missing version, an unquoted 3.10), a denial pip does not settle, and a table cell the reader does not take.
+group: hard
+suite: passed=12
+defect: README.md:5 python-version
+defect: README.md:7 python-version
+defect: README.md:9 python-version
+defect: README.md:11 python-version
+defect: README.md:15 python-version missed
+
+=== file: README.md
+# demo
+
+A small planted repository.
+
+Python 3.11+ is supported.
+
+Tested on Python 3.13.
+
+Tested on Python 3.10.
+
+Python 3.12 is not supported.
+
+| Python | Status |
+|---|---|
+| 3.9 | works |
+=== file: pyproject.toml
+[project]
+name = "demo"
+version = "0.1.0"
+description = "A planted repository"
+requires-python = ">=3.10,<3.13"
+dependencies = []
+
+[project.scripts]
+demo = "demo.cli:run"
+=== file: .github/workflows/ci.yml
+jobs:
+  test:
+    strategy:
+      matrix:
+        python-version: [3.10, "3.11", "3.12"]
+=== file: demo/__init__.py
+"""Demo: a small package used only to plant defects for Burnish to find."""
+=== file: demo/cli.py
+"""The command line."""
+
+
+def run():
+    return 0
