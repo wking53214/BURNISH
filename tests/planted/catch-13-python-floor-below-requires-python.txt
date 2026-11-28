@@ -1,0 +1,29 @@
+about: The README says the tool works on Python 3.9 or newer, while requires-python makes pip refuse anything before 3.11.
+group: catch
+suite: passed=12
+defect: README.md:5 python-version
+
+=== file: README.md
+# demo
+
+A small planted repository.
+
+Works on Python 3.9 or newer.
+=== file: pyproject.toml
+[project]
+name = "demo"
+version = "0.1.0"
+description = "A planted repository"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+demo = "demo.cli:run"
+=== file: demo/__init__.py
+"""Demo: a small package used only to plant defects for Burnish to find."""
+=== file: demo/cli.py
+"""The command line."""
+
+
+def run():
+    return 0

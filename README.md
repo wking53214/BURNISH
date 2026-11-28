@@ -10,7 +10,7 @@ What makes code beautiful, written down, checked, and applied to itself.
 
 [Install](#install) | [Usage](#usage) | [What works](#what-works-and-what-shows-it) | [What does not](#what-does-not-work-or-is-not-proven) | [Known defects](#known-defects-open) | [Architecture](#architecture) | [Languages](#languages) | [FAQ](#faq) | [Design](docs/DESIGN.md) | [Criteria](docs/CRITERIA.md) | [README standard](docs/README_STANDARD.md)
 
-**Status:** version 0.5.14, alpha, maintained by one person. The Python checker, the README critic, the claims critic and the finisher are tested (see [What works](#what-works-and-what-shows-it)). The finisher tidies trailing whitespace and keeps one generated, clearly marked facts section in the README. The rewrites for names, comments and guards are designed and **not built**; see [What does not work](#what-does-not-work-or-is-not-proven).
+**Status:** version 0.5.15, alpha, maintained by one person. The Python checker, the README critic, the claims critic and the finisher are tested (see [What works](#what-works-and-what-shows-it)). The finisher tidies trailing whitespace and keeps one generated, clearly marked facts section in the README. The rewrites for names, comments and guards are designed and **not built**; see [What does not work](#what-does-not-work-or-is-not-proven).
 
 ## What this is
 
@@ -36,7 +36,7 @@ On 2026-10-08 the critic, the narrative reader and the README compiler were remo
 ## Install
 
 ```bash
-pip install git+https://github.com/wking53214/Burnish.git   # installs main, which is 0.5.14 (set 2026-11-27)
+pip install git+https://github.com/wking53214/Burnish.git   # installs main, which is 0.5.15 (set 2026-11-28)
 ```
 
 This also installs [CNS](https://github.com/wking53214/CNS), the shared data shapes Burnish reads and writes, pinned in
@@ -203,6 +203,13 @@ Four kinds of sentence are checked against the tree, not just against the README
   parsed, no import by name, and no unguarded import inside a function; otherwise it is reported as not settled. A
   sentence about one part, with nothing said about the rest, or whose subject is only "it", is listed under "Identified,
   not checked" and changes no outcome. History, rules, wishes and quotations are not read as claims.
+- **Python version claims.** A sentence or badge that says the program works on, is tested on,
+  or does not support named Python versions is compared with `requires-python`, the Python classifiers and the CI matrix
+  in `.github/workflows`. "3.11 or newer" states a minimum. Only `requires-python`, which pip enforces, can make a claim
+  false: "works on Python 3.9 or newer" is contradicted when pip refuses 3.9, and so is "3.11+" when pip refuses 3.13. The
+  classifiers and CI can only back a claim; a version they do not list leaves it not settled. A denial ("Python 2 is not
+  supported") and a "tested on" claim are never called false. pip enforcing a range does not show the program works on
+  each version, and every verdict says so.
 - **A test count.** Burnish counts no tests, so a number the README gives for its suite is reported as unverifiable
   unless a count is supplied: `--collected N` takes the total from `pytest --collect-only -q`, and when the
   finisher runs under Warden the measured suite is used instead. A count that cannot be true is reported either way.
@@ -374,7 +381,8 @@ Each line names the test, the CI job (`.github/workflows/ci.yml`: `python` on 3.
 - **The top README tier is Burnish's own standard.** The minimum and strong tiers come from the sources listed in `docs/README_STANDARD.md`. The over-the-top tier is a synthesis the standard says it sets for itself, not a rule any source states. The critic reads one README and the files it links to; it does not fetch URLs and cannot tell whether prose is clear.
 - **The critics find claims by phrasing.** Details are under Known defects. The claims critic catches every planted defect in `docs/PLANTED.md`, but that collection is small and was written by this project, so it does not show how the critic reads READMEs written by others.
 - **Burnish's section still quotes unbacked status phrases.** When a README makes an unbacked status claim, the generated section repeats the words with a note that no measurement backs them (`tests/test_stable_and_careful.py::test_a_readme_that_claims_more_tests_than_were_measured_is_told_so_and_left_as_written`). On 2026-10-14 a Ghost detector once read that quote as a new claim and the run was rejected (see the ledger, 0.2.0). That was fixed on Ghost's side. Whether the current Ghost reads the quote again is not tested here.
-- **The census of unread claims matches words.** It lists a present-tense sentence that holds a word of a class (Python version, platform, speed, security, compatibility, finished features, build or deploy, coverage) and a claim verb, and leaves out headings, history, dated sentences, wishes, rules, quotations and reported speech. So it lists some sentences that are not claims, misses claims written in other words, and reads a table one cell at a time. On this README it lists 8 sentences (`tests/test_claims_census.py`).
+- **The census of unread claims matches words.** It lists a present-tense sentence that holds a word of a class (Python version, platform, speed, security, compatibility, finished features, build or deploy, coverage) and a claim verb, and leaves out headings, history, dated sentences, wishes, rules, quotations and reported speech. So it lists some sentences that are not claims, misses claims written in other words, and reads a table one cell at a time. On this README it lists 9 sentences (`tests/test_claims_census.py`).
+- **The Python version check reads word lists and a few file shapes.** It takes a minimum, a range or a list after the word Python, and skips history, wishes, rules, quotations, reported speech, headings, table cells and blockquotes, so "| 3.9 | works |" is not read. It reads `requires-python` only as plain comparisons (a marker or `===` leaves nothing contradicted), and CI only as `python-version` or `python` keys in `.github/workflows`; `setup.cfg`, `setup.py`, `tox.ini` and other CI are not read. An unquoted 3.10 in a matrix is the number 3.1 to YAML and backs nothing (`tests/test_python_version_claims.py`).
 - **A mention of a version or a count that the critics skip is not checked.** Counts about a file, a table row, a version or a named subject are only counted, never judged.
 
 ## Known defects (open)
@@ -394,6 +402,9 @@ Each line names the test, the CI job (`.github/workflows/ci.yml`: `python` on 3.
 ## What broke and how it was fixed
 
 Newest first. Each entry says what was wrong, how it was found when that is known, the version that fixed it, and what now stops it coming back: a named test, or "no test yet". The sources are `CHANGELOG.md`, `git log` and the tests. Where a fix was incomplete or wrong, the entry says so. Open problems are under "Known defects (open)". Before 0.3.0 the version string stayed 0.2.0 while the work went on, so the entries under 0.2.0 carry the dates and commits of the fixes.
+
+**0.5.15** (2026-11-28)
+- *A README could claim a Python version pip refuses, and pass.* "Works on Python 3.9 or newer" next to `requires-python = ">=3.11"` ended PASS, listed only as unread. Found by pressure-testing 0.5.14 for Campaign 2, part 3. Now pip's range is compared with the claim and such a claim is contradicted. Guard: `tests/test_python_version_claims.py::test_a_floor_below_requires_python_is_contradicted`.
 
 **0.5.14** (2026-11-27)
 - *A README full of claims nothing checks could pass in silence.* A test README saying it works on Python 3.9 (its `requires-python` says 3.11), runs on Windows and that Windows is not supported, and that it is fast, secure, compatible, complete and deployable ended PASS with an empty claims section. The cause is the one behind the Warden miss: a sentence no check has a shape for is never read, and nothing said so. Found by pressure-testing 0.5.13 in Campaign 2, part 2. Now such sentences are listed under "Claim-like, not read" with their lines; they change no outcome. Guard: `tests/test_claims_census.py::test_the_critic_lists_every_unread_claim_and_still_passes`.
@@ -593,7 +604,7 @@ files.py      which files are the target's own; finds the README
 beautify.py   tidies Python source, behavior-preserving, keeps line endings
 marked.py     the markers around the only README text Burnish may write
 claims.py     the README's own test counts, checked against the measured suite
-verify/       claims verification in stages: sentences, identify, evidence, verdict, judge, and the census of unread claims
+verify/       claims verification in stages: sentences, identify, evidence, verdict, judge, Python versions, and the census of unread claims
 measured.py   reads Warden's facts; a suite that did not run is not a measurement
 textsafe.py   makes text from other tools safe to print into a README
 readme.py     compiles and finalizes the README

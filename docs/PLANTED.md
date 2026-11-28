@@ -48,10 +48,10 @@ The test checks that this table matches the key.
 
 | Group | Repositories | Catches | Misses | False alarms |
 |---|---|---|---|---|
-| catch | 12 | 14 | 0 | 0 |
-| trap | 16 | 0 | 0 | 0 |
-| hard | 16 | 21 | 0 | 0 |
-| total | 44 | 35 | 0 | 0 |
+| catch | 13 | 15 | 0 | 0 |
+| trap | 17 | 0 | 0 | 0 |
+| hard | 17 | 25 | 1 | 0 |
+| total | 47 | 40 | 1 | 0 |
 
 ## History
 
@@ -81,6 +81,14 @@ The test checks that this table matches the key.
   quotation or reported speech; and a sentence whose subject is a pronoun pointing back at one command (found when Burnish read its own
   README). Each was written and failing before the change that makes it pass. These entries were written by the same
   reviewer who changed the critic, so they await independent verification, as the ratchet rule asks.
+- **0.5.15 (Campaign 2 part 3, Python version claims):** three repositories added, none of the 44 before changed. One
+  catch: "works on Python 3.9 or newer" where requires-python is ">=3.11" (the probe that started this part). One hard
+  case: "Python 3.11+" with requires-python capped below 3.13 (contradicted), "tested on" a version CI does not list and
+  one CI lists unquoted (3.10, which YAML reads as 3.1), a denial pip does not settle, and a table cell that names a
+  version pip refuses. The table cell is recorded as a miss: the reader does not take table cells. One trap: true claims
+  (a minimum and a CI list, a denial, a range) next to a record of what was not run, history, a wish, reported speech, a
+  major version alone and another program's version. Written by the reviewer who changed the critic, so they await
+  independent verification, as the ratchet rule asks.
 
 A score here does not mean the critic reads every README right. Every sentence in the collection was written by this
 project, and the two newest traps were written after the reader was changed.

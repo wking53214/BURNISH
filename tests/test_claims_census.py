@@ -42,7 +42,9 @@ NOT_CLAIMS = [
 
 
 def _tree(tmp_path: Path, readme: str) -> Path:
+    # requires-python backs the one Python version sentence: since part 3 a sentence a check reads leaves the census
     (tmp_path / "pyproject.toml").write_text('[project]\nname = "demo"\nversion = "1"\ndependencies = []\n'
+                                             'requires-python = ">=3.9"\n'
                                              '[project.scripts]\ndemo = "demo.cli:run"\n', encoding="utf-8")
     (tmp_path / "demo").mkdir()
     (tmp_path / "demo" / "__init__.py").write_text('"""Demo."""\n', encoding="utf-8")
@@ -84,10 +86,14 @@ def test_a_sentence_over_two_lines_spans_both():
 def test_the_critic_lists_every_unread_claim_and_still_passes(tmp_path: Path):
     report = PoetryCritic().critique(_tree(tmp_path, _readme(list(SILENT))))
     assert report.outcome is Outcome.PASS   # the census changes no outcome
-    assert [m.words for m in report.unread] == list(SILENT)
+    # Since part 3 the Python version sentence is read (and supported by requires-python), so it is not listed
+    python = "Demo works on Python 3.9 or newer."
+    assert [r.kind for r in report.claims if r.text == python] == ["python-version"]
+    assert [m.words for m in report.unread] == [s for s in SILENT if s != python]
     text = report.as_markdown()
     assert "## Claim-like, not read" in text
-    assert '- python-version: "Demo works on Python 3.9 or newer." (README.md line 3)' in text
+    assert '- platform: "Runs on Linux, macOS and Windows." (README.md line 5)' in text
+    assert python not in text.split("## Claim-like, not read")[1]
 
 
 def test_a_sentence_a_check_read_is_not_listed_for_that_class(tmp_path: Path):
@@ -108,7 +114,8 @@ def test_burnish_own_python_and_platform_claim_is_visible_and_changes_nothing():
     report = PoetryCritic().critique(ROOT)
     assert report.outcome is Outcome.PASS
     hit = [m for m in report.unread if "CI runs 3.11, 3.12 and 3.13 on Linux, Windows and macOS" in m.words]
-    assert hit and {"python-version", "platform"} <= set(hit[0].kinds)
+    # Since part 3 the Python half is read (tests/test_python_version_claims.py); the platform half is still unread
+    assert hit and hit[0].kinds == ("platform",)
 
 
 # ---------------------------------------------------------------- the trail names what it matched

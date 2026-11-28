@@ -1,6 +1,7 @@
 """Extraction: the README as pieces of prose, each with its line and the structure it sits in.
 
-A piece is one sentence of a paragraph, one heading, or one cell of a table row. Code (fenced, indented), HTML comments and
+A piece is one sentence of a paragraph, one heading, one cell of a table row, or the alt text of one badge on a line of
+badges. Code (fenced, indented), HTML comments and
 Burnish's own block are removed first by `burnish.marked.prose_lines`. Inline code keeps its words, without the backticks:
 a package name is often written as code. A link keeps its text and loses its address.
 
@@ -35,6 +36,9 @@ _SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[\"'(\[A-Z0-9`])")
 _HEADING = re.compile(r"^ {0,3}#{1,6}\s+")
 _QUOTE = re.compile(r"^ {0,3}>\s?")
 _ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
+#: A line of badges and nothing else: images, each perhaps inside a link. Each badge's alt text is a piece of its own.
+_BADGE_LINE = re.compile(r"^\s*(?:\[?!\[[^\]]*\]\([^)]*\)\]?(?:\([^)]*\))?\s*)+$")
+_ALT = re.compile(r"!\[([^\]]*)\]")
 
 
 def _plain(line: str) -> str:
@@ -46,6 +50,11 @@ def pieces(readme_text: str) -> Iterator[Piece]:
     paragraph: list[tuple[int, str]] = []
     quoted = False
     for number, raw in prose_lines(readme_text) + [(0, "")]:
+        if _BADGE_LINE.match(raw):
+            yield from _sentences(paragraph, quoted)
+            paragraph = []
+            yield from (Piece(alt.strip(), number) for alt in _ALT.findall(raw) if alt.strip())
+            continue
         line = _plain(raw)
         if _HEADING.match(line):
             yield from _sentences(paragraph, quoted)

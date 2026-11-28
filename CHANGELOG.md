@@ -12,6 +12,29 @@ the true head by the commit that last wrote it.
 
 ## [Unreleased]
 
+## [0.5.15] - 2026-11-28, not tagged
+
+### Added
+
+- Python version claims are checked (Campaign 2, part 3 of the 9.5 mission; the owner's choice A of 2026-11-27), in the
+  new stage `burnish.verify.pyversion`. A README clause that says the program works on, is tested on, or does not support
+  named Python versions (a minimum such as "3.11 or newer", "3.11+" or ">= 3.11"; a range; a list) is compared with
+  requires-python, the Python classifiers and the python-version values of every matrix in `.github/workflows`. Only
+  requires-python, which pip enforces, may contradict a claim: a works claim is contradicted when pip refuses a version
+  it names, a cap below a minimum's open end included. The classifiers and CI can only support; a version missing from
+  them leaves the claim EVIDENCE_INSUFFICIENT. A denial and a tested claim are never contradicted. Every verdict says that
+  pip enforcing a range does not show the program works on each version, and its basis is "inferred".
+- A sentence the new check reads leaves the census for the python-version class.
+- A line made only of badges is read badge by badge, each alt text on its own line, so "Python 3.11+" in a badge is a claim
+  with the badge's line.
+- `tests/test_python_version_claims.py` (23 tests), written and failing before the change, and three planted
+  repositories (catch-13, hard-17, trap-17), which await independent verification.
+
+### Changed
+
+- `tests/test_claims_census.py`: its demo tree now declares requires-python, and two tests expect the Python version
+  sentence to be read rather than listed, as this part requires. No assertion about any other class changed.
+
 ## [0.5.14] - 2026-11-27, not tagged
 
 ### Added
@@ -831,7 +854,8 @@ changing the section. Nothing else about them changed.
 - The criteria as data, the Python checker (eight rules), the README standard and critic, and reference exemplars in
   Python, Rust and C++23 that read one file of test vectors.
 
-[Unreleased]: https://github.com/wking53214/Burnish/compare/515e9fd69bb0e24fd5f35a71fc1a358283921e60...515e9fd69bb0e24fd5f35a71fc1a358283921e60
+[Unreleased]: https://github.com/wking53214/Burnish/compare/e4c66cc32e05903c911a29a4cf35e606ba77de14...e4c66cc32e05903c911a29a4cf35e606ba77de14
+[0.5.15]: https://github.com/wking53214/Burnish/compare/dc5b577f20696d07361c53555ee8fab508e7ed0f...e4c66cc32e05903c911a29a4cf35e606ba77de14
 [0.5.14]: https://github.com/wking53214/Burnish/compare/4761e8b8fdb12c3d74b018fad358d98e918e8ac8...515e9fd69bb0e24fd5f35a71fc1a358283921e60
 [0.5.13]: https://github.com/wking53214/Burnish/compare/7e4eb38c32642ceecac7bfe7380bf99118e35bf1...5e67a8e0e373952653ede77ca5549a2bc5df9262
 [0.5.12]: https://github.com/wking53214/Burnish/compare/27ea8a6f84fdcda67c0b0a9902c22e3f554e7c3f...a60a0fa3068aebd77161ee0ecdde44bb581dcee2

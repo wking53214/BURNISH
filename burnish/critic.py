@@ -35,6 +35,7 @@ from .verify.census import Mention, claim_like
 from .verify.evidence import read_tree
 from .verify.identify import requirement_claims
 from .verify.judge import judge_requirement
+from .verify.pyversion import judge_version, read_versions, version_claims
 from .verify.sentences import pieces
 from .verify.verdict import State, Verdict, verdict_of_row
 
@@ -190,6 +191,7 @@ class PoetryCritic:
         claimed = _check_readme_claims(nar, readme, facts, measured, notes)
         _check_against_the_tree(nar, readme, facts, collected, notes)
         not_checked = _check_requirements(nar, readme, notes)
+        _check_python_versions(nar, readme, notes)
         unchecked = unchecked_mentions(nar.readme_text)
         _check_historical_as_current(nar, readme, notes)
         _check_ownership(nar, notes)
@@ -428,9 +430,43 @@ def _check_requirements(nar: Narrative, readme: _Readme, notes: _Notes) -> list[
     return not_checked
 
 
+def _check_python_versions(nar: Narrative, readme: _Readme, notes: _Notes) -> None:
+    """Claims about the Python versions the program works on or is tested on (see `burnish.verify.pyversion`).
+
+    EVIDENCE_CONTRADICTS (pip refuses a version the README says it works on) makes the outcome FAIL; EVIDENCE_INSUFFICIENT
+    makes it INCOMPLETE.
+    """
+    if not nar.readme_exists:
+        return
+    evidence = read_versions(Path(nar.root))
+    seen: set[tuple[int, str]] = set()
+    for piece in pieces(nar.readme_text):
+        for claim in version_claims(piece):
+            if (claim.line, claim.normal) in seen:
+                continue
+            seen.add((claim.line, claim.normal))
+            verdict = judge_version(claim, evidence)
+            provenance = replace(verdict.provenance, claim_at=readme.at(claim.line))
+            verdict = Verdict(verdict.state, provenance)
+            supported = verdict.state is State.EVIDENCE_SUPPORTS
+            agreement = {State.EVIDENCE_SUPPORTS: "agrees", State.EVIDENCE_CONTRADICTS: "disagrees"}.get(
+                verdict.state, "unconfirmed")
+            epistemic = (EpistemicState.VERIFIED if supported else
+                         EpistemicState.ASSUMED if verdict.state is State.EVIDENCE_CONTRADICTS else EpistemicState.UNKNOWN)
+            notes.claims.append(Claim(text=claim.words, location="README", epistemic=epistemic, supported=supported,
+                                      note=provenance.reason, agreement=agreement,
+                                      label=f"README claim (python-version: {claim.normal})", kind="python-version",
+                                      provenance=provenance, verdict=verdict))
+            if verdict.state is State.EVIDENCE_CONTRADICTS:
+                notes.fail(provenance.reason)
+            elif verdict.state is State.EVIDENCE_INSUFFICIENT:
+                notes.unsupported.append(provenance.reason)
+
+
 #: The census classes a check already reads, by the kind of row that check makes. A row of that kind on a line of the
 #: sentence means the sentence was read for that class; every other class of the same sentence is still unread.
-_READ_BY = {"coverage": frozenset({"absolute"}), "security": frozenset({"absolute"})}
+_READ_BY = {"coverage": frozenset({"absolute"}), "security": frozenset({"absolute"}),
+            "python-version": frozenset({"python-version"})}
 
 
 def _census(nar: Narrative, readme: _Readme, rows: list[Claim]) -> list[Mention]:
