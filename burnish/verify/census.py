@@ -44,6 +44,7 @@ class Mention:
     kinds: tuple[str, ...]
     line: int
     end: int
+    text: str = ""    # the whole sentence, never shortened: a check that read it is matched against this
 
 
 _CLASSES: dict[str, re.Pattern[str]] = {
@@ -87,7 +88,7 @@ def claim_like(readme_text: str) -> list[Mention]:
         end = following - 1 if following is not None else piece.line
         end = max(piece.line, _last_text_line(readme_text, piece.line, end))
         words = piece.text if len(piece.text) <= _LONGEST else piece.text[:_LONGEST - 3] + "..."
-        out.append(Mention(words, kinds, piece.line, end))
+        out.append(Mention(words, kinds, piece.line, end, piece.text))
     return out
 
 

@@ -83,9 +83,8 @@ def test_burnish_own_line_44_is_supported_and_leaves_the_census():
     rows = [r for r in _rows(report) if r.provenance is not None and r.provenance.claim_at.line == 44]
     assert rows and all(r.verdict is not None and r.verdict.state is State.EVIDENCE_SUPPORTS for r in rows)
     assert report.outcome is Outcome.PASS
-    line_44 = [m for m in report.unread if m.line == 44]
-    assert line_44 and all("python-version" not in m.kinds for m in line_44)
-    assert all("platform" in m.kinds for m in line_44)   # the platform half is still unread
+    # since part 4 the platform half is read too (tests/test_platform_claims.py), so nothing on line 44 is listed
+    assert not [m for m in report.unread if m.line == 44]
 
 
 def test_burnish_own_record_of_what_was_not_run_is_not_read_as_a_claim():

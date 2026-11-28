@@ -1,0 +1,42 @@
+about: The README says the program runs on Linux, macOS and Windows, and then that Windows is not supported; each is a present claim about the whole program, so one is false.
+group: catch
+suite: passed=12
+defect: README.md:5 platform
+defect: README.md:7 platform
+
+=== file: README.md
+# demo
+
+A small planted repository.
+
+Runs on Linux, macOS and Windows.
+
+Windows is not supported.
+=== file: pyproject.toml
+[project]
+name = "demo"
+version = "1.0.0"
+description = "A planted repository"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+demo = "demo.cli:run"
+=== file: .github/workflows/ci.yml
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-15, windows-2025]
+    steps:
+      - run: pip install -e .
+      - run: pytest -q
+=== file: demo/__init__.py
+"""Demo: a small package used only to plant defects for Burnish to find."""
+=== file: demo/cli.py
+"""The command line."""
+
+
+def run():
+    return 0

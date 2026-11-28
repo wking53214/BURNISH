@@ -48,10 +48,10 @@ The test checks that this table matches the key.
 
 | Group | Repositories | Catches | Misses | False alarms |
 |---|---|---|---|---|
-| catch | 14 | 16 | 0 | 0 |
-| trap | 17 | 0 | 0 | 0 |
-| hard | 17 | 25 | 1 | 0 |
-| total | 48 | 41 | 1 | 0 |
+| catch | 15 | 18 | 0 | 0 |
+| trap | 18 | 0 | 0 | 0 |
+| hard | 18 | 28 | 1 | 0 |
+| total | 51 | 46 | 1 | 0 |
 
 ## History
 
@@ -104,6 +104,13 @@ The test checks that this table matches the key.
   runs without Warden, while the command line imports Warden at start and quits with a message when it is missing. The
   critic passed it before 0.5.17. Written by the reviewer who changed the critic, so it awaits independent verification,
   as the ratchet rule asks.
+- **0.5.19 (Campaign 2 part 4, platform claims):** three repositories added, none of the 48 before changed (none named a
+  system). One catch: a README that says it runs on Linux, macOS and Windows and that Windows is not supported (the
+  owner's choice A: both lines are contradicted). One hard case: platform claims CI cannot back (a Windows job that runs
+  only under a condition, a self-hosted macOS runner, a Linux job that builds Rust and never runs the project), each not
+  settled, never false. One trap: Burnish's own pair (CI runs on Windows; one command does not), a true claim with a
+  denial, another project, history, a pronoun, a question, a condition and a scoped claim. Written by the reviewer who
+  changed the critic, so they await independent verification, as the ratchet rule asks.
 
 A score here does not mean the critic reads every README right. Every sentence in the collection was written by this
 project, and the two newest traps were written after the reader was changed.

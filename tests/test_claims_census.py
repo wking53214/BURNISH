@@ -83,16 +83,24 @@ def test_a_sentence_over_two_lines_spans_both():
 
 # ---------------------------------------------------------------- in the critic
 
+#: Since part 4 the platform check reads "Runs on Linux, macOS and Windows." and "Windows is not supported.", and the pair
+#: contradict each other (tests/test_platform_claims.py). In the critic they are swapped for platform sentences about
+#: another subject, which no check reads, so this test still shows the census changes no outcome.
+UNREAD_PLATFORM = {"Runs on Linux, macOS and Windows.": "Warden runs on Linux, macOS and Windows.",
+                   "Windows is not supported.": "Warden is not supported on Windows."}
+
+
 def test_the_critic_lists_every_unread_claim_and_still_passes(tmp_path: Path):
-    report = PoetryCritic().critique(_tree(tmp_path, _readme(list(SILENT))))
+    silent = [UNREAD_PLATFORM.get(s, s) for s in SILENT]
+    report = PoetryCritic().critique(_tree(tmp_path, _readme(silent)))
     assert report.outcome is Outcome.PASS   # the census changes no outcome
     # Since part 3 the Python version sentence is read (and supported by requires-python), so it is not listed
     python = "Demo works on Python 3.9 or newer."
     assert [r.kind for r in report.claims if r.text == python] == ["python-version"]
-    assert [m.words for m in report.unread] == [s for s in SILENT if s != python]
+    assert [m.words for m in report.unread] == [s for s in silent if s != python]
     text = report.as_markdown()
     assert "## Claim-like, not read" in text
-    assert '- platform: "Runs on Linux, macOS and Windows." (README.md line 5)' in text
+    assert '- platform: "Warden runs on Linux, macOS and Windows." (README.md line 5)' in text
     assert python not in text.split("## Claim-like, not read")[1]
 
 
@@ -113,9 +121,11 @@ def test_a_report_with_nothing_unread_has_no_census_section(tmp_path: Path):
 def test_burnish_own_python_and_platform_claim_is_visible_and_changes_nothing():
     report = PoetryCritic().critique(ROOT)
     assert report.outcome is Outcome.PASS
-    hit = [m for m in report.unread if "CI runs 3.11, 3.12 and 3.13 on Linux, Windows and macOS" in m.words]
-    # Since part 3 the Python half is read (tests/test_python_version_claims.py); the platform half is still unread
-    assert hit and hit[0].kinds == ("platform",)
+    # Since part 3 the Python half is read (tests/test_python_version_claims.py), and since part 4 the platform half
+    # (tests/test_platform_claims.py), so the sentence is no longer listed
+    assert not [m for m in report.unread if "CI runs 3.11, 3.12 and 3.13 on Linux, Windows and macOS" in m.words]
+    claims = [r for r in report.claims if "CI runs 3.11, 3.12 and 3.13 on Linux, Windows and macOS" in r.text]
+    assert {r.kind for r in claims} == {"python-version", "platform"} and all(r.supported for r in claims)
 
 
 # ---------------------------------------------------------------- the trail names what it matched

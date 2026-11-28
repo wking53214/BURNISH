@@ -12,6 +12,31 @@ the true head by the commit that last wrote it.
 
 ## [Unreleased]
 
+## [0.5.19] - 2026-11-28, not tagged
+
+### Added
+
+- Platform claims (`burnish.verify.platform`), Campaign 2 part 4. A sentence that says the whole program runs on, is
+  tested on, or does not run on Linux, macOS or Windows is compared with the Operating System classifiers and the
+  runners of every CI job that runs the project (read through matrix values, include and exclude). Both can only
+  support; a system they do not list is EVIDENCE_INSUFFICIENT. A denial alone is NOT_CHECKED. A README that says both
+  that the program runs on a system and that it does not is EVIDENCE_CONTRADICTS on both lines, each naming the other,
+  basis "inferred", without saying which is wrong (the owner's choice A of 2026-11-28). Another subject, a pronoun,
+  history, wishes, questions, conditions, scoped claims, quotations, headings, tables and blockquotes are not read.
+- `tests/test_platform_claims.py` (30, the first 23 written failing first, the rest with the fixes red-teaming found) and three planted repositories, catch-15,
+  hard-18 and trap-18, which await independent verification. Score 51 repositories, 46 catches, 1 miss, 0 false alarms.
+
+### Fixed
+
+- A sentence a check read took every other sentence on its README line off the census; now only the sentence that
+  holds the clause read leaves it, for the Python version and platform checks. Found by red-teaming this change.
+
+### Changed
+
+- Three tests that asserted Burnish's line 44 was still unread for the platform class now assert it is read, and the
+  census test's critic run swaps the two platform sentences, which now clash, for two about another subject. The census
+  on Burnish's README lists 8 sentences (was 9).
+
 ## [0.5.18] - 2026-11-28, not tagged
 
 ### Changed
@@ -886,7 +911,8 @@ changing the section. Nothing else about them changed.
 - The criteria as data, the Python checker (eight rules), the README standard and critic, and reference exemplars in
   Python, Rust and C++23 that read one file of test vectors.
 
-[Unreleased]: https://github.com/wking53214/Burnish/compare/a57d4b615bfd2eb929576eeb5321d4366c1d9a43...a57d4b615bfd2eb929576eeb5321d4366c1d9a43
+[Unreleased]: https://github.com/wking53214/Burnish/compare/ef34aac2ac468133a39a7240099d7724d702de4e...ef34aac2ac468133a39a7240099d7724d702de4e
+[0.5.19]: https://github.com/wking53214/Burnish/compare/cc73a4fcb5affa8fa5615f7554cabfae6c546447...ef34aac2ac468133a39a7240099d7724d702de4e
 [0.5.18]: https://github.com/wking53214/Burnish/compare/6a701d6e42b5473291cdd55b0d08f6df48ccab76...a57d4b615bfd2eb929576eeb5321d4366c1d9a43
 [0.5.17]: https://github.com/wking53214/Burnish/compare/6f9d87a76eedd51d0cbc40e393c0de966a2a05cc...a8960d5ceeffa16c1549d4a91487b4e8251bc3e2
 [0.5.16]: https://github.com/wking53214/Burnish/compare/791aa65960ed791e577048c03dd6098492865b8d...5261030fa85a523d75d7b9c599441573e464d18c
