@@ -6,7 +6,7 @@ import pytest
 
 from burnish import cli
 from burnish.critic import PoetryCritic
-from burnish.drift import check_test_claims, check_tree_claims
+from burnish.verify.drift import check_test_claims, check_tree_claims
 
 SHA = "9ecd1124e6c1b1c4ad7daed37b17f9009662dd9d"
 PYPROJECT = f"""[project]

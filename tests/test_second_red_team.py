@@ -13,8 +13,8 @@ from warden.guard import is_protected, is_vendored, violation
 from cns.seat import Facts
 from cns.suite import SuiteRun
 
-from burnish import claims
-from burnish.claims import absolutes, judge, unchecked_mentions
+from burnish.verify import claims
+from burnish.verify.claims import absolutes, judge, unchecked_mentions
 from burnish.finisher import Burnish
 from burnish.marked import BEGIN, END, find_block, has_heading
 from burnish.narrative import inspect_tree

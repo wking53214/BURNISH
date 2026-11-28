@@ -45,7 +45,7 @@ from cns.seat import Facts
 
 from .criteria import CRITERIA
 from .critic import Outcome, PoetryCritic
-from .drift import check_test_claims, check_tree_claims
+from .verify.drift import check_test_claims, check_tree_claims
 from .files import broken_python_links, broken_readme_links, find_readme, python_files
 from .languages import describe
 from .narrative import inspect_tree

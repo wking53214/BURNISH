@@ -7,8 +7,8 @@ detected at all, so a README could state a count the critics never saw.
 
 import pytest
 
-from burnish.claims import test_claims as read_claims
-from burnish.drift import check_test_claims
+from burnish.verify.claims import test_claims as read_claims
+from burnish.verify.drift import check_test_claims
 
 
 def _one(sentence: str):

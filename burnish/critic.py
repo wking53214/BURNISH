@@ -23,8 +23,8 @@ from typing import Optional
 from cns.epistemic import EpistemicState
 from cns.seat import Facts
 
-from .claims import ABSOLUTES, absolutes_at, judge, test_claims, unchecked_mentions
-from .drift import Drift, check_test_claims, check_tree_claims, claims_held_by_extras
+from .verify.claims import ABSOLUTES, absolutes_at, judge, test_claims, unchecked_mentions
+from .verify.drift import Drift, check_test_claims, check_tree_claims, claims_held_by_extras
 from .files import find_readme, pyproject_problem_at
 from .marked import line_number, source_line_map
 from .measured import Measured, describe_suite, measure

@@ -35,10 +35,10 @@ from pathlib import Path
 from typing import Optional
 
 from .claims import test_claims
-from .files import find_readme, is_protected, pyproject_problem_at, python_files
-from .marked import prose_lines
-from .provenance import Basis, Provenance, Source
-from .textsafe import clean
+from ..files import find_readme, is_protected, pyproject_problem_at, python_files
+from ..marked import prose_lines
+from ..provenance import Basis, Provenance, Source
+from ..textsafe import clean
 
 __all__ = ["Drift", "check_tree_claims", "claims_held_by_extras", "check_test_claims", "readme_text_for_drift"]
 
