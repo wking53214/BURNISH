@@ -12,6 +12,16 @@ the true head by the commit that last wrote it.
 
 ## [Unreleased]
 
+## [0.5.18] - 2026-11-28, not tagged
+
+### Changed
+
+- Warden pin (the `finisher` extra) `0875be47808b3b7e2f1f99f9666d8b1441a2410c` ->
+  `a0a8e36d8d672fe3f7f5be12445a18dd343e0ac0` (version string still 1.0.0, seat contract still "1"), the owner's choice
+  for item 1.6. CNS's `stack` job requires every released repository to pin Warden the same way as the circuit, which
+  pins `a0a8e36`. Between the two commits Warden changed only its ghost_tools pin and its docs and CI; no Warden module
+  changed. The CNS pin was already `v4.2.0` (0.5.12). No Burnish code changed.
+
 ## [0.5.17] - 2026-11-28, not tagged
 
 ### Fixed
@@ -876,7 +886,8 @@ changing the section. Nothing else about them changed.
 - The criteria as data, the Python checker (eight rules), the README standard and critic, and reference exemplars in
   Python, Rust and C++23 that read one file of test vectors.
 
-[Unreleased]: https://github.com/wking53214/Burnish/compare/a8960d5ceeffa16c1549d4a91487b4e8251bc3e2...a8960d5ceeffa16c1549d4a91487b4e8251bc3e2
+[Unreleased]: https://github.com/wking53214/Burnish/compare/a57d4b615bfd2eb929576eeb5321d4366c1d9a43...a57d4b615bfd2eb929576eeb5321d4366c1d9a43
+[0.5.18]: https://github.com/wking53214/Burnish/compare/6a701d6e42b5473291cdd55b0d08f6df48ccab76...a57d4b615bfd2eb929576eeb5321d4366c1d9a43
 [0.5.17]: https://github.com/wking53214/Burnish/compare/6f9d87a76eedd51d0cbc40e393c0de966a2a05cc...a8960d5ceeffa16c1549d4a91487b4e8251bc3e2
 [0.5.16]: https://github.com/wking53214/Burnish/compare/791aa65960ed791e577048c03dd6098492865b8d...5261030fa85a523d75d7b9c599441573e464d18c
 [0.5.15]: https://github.com/wking53214/Burnish/compare/dc5b577f20696d07361c53555ee8fab508e7ed0f...e4c66cc32e05903c911a29a4cf35e606ba77de14
