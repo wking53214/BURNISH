@@ -12,7 +12,7 @@ the true head by the commit that last wrote it.
 
 ## [Unreleased]
 
-## [0.5.16] - 2026-11-28, not tagged
+## [0.5.18] - 2026-11-28, not tagged
 
 ### Changed
 
@@ -21,6 +21,28 @@ the true head by the commit that last wrote it.
   for item 1.6. CNS's `stack` job requires every released repository to pin Warden the same way as the circuit, which
   pins `a0a8e36`. Between the two commits Warden changed only its ghost_tools pin and its docs and CI; no Warden module
   changed. The CNS pin was already `v4.2.0` (0.5.12). No Burnish code changed.
+
+## [0.5.17] - 2026-11-28, not tagged
+
+### Fixed
+
+- A `try` around an import whose handler stops the program (raise, sys.exit, exit, quit, os._exit) no longer makes the
+  package optional (the owner's choice A of 2026-11-28, with its note C). At start the package now counts as loaded, so
+  "the tool runs without warden installed" is contradicted when the program quits without Warden; it was SUPPORTED.
+  Inside a function such a route is deferred, so the claim is not settled. A handler that goes on (a fallback, a
+  message, a return), or stops only under a condition, is still a guard, so a guard still wins over the function it
+  sits in. Found by red-teaming the guard rule.
+- `tests/test_guard_that_stops.py` (6, written failing first) and one planted repository, catch-14, which awaits
+  independent verification.
+
+## [0.5.16] - 2026-11-28, not tagged
+
+### Fixed
+
+- Four planted repositories corrected after an independent review of the twelve entries added in 0.5.13 and 0.5.15
+  (`docs/PLANTED.md`): trap-16's README sentence now matches its code, and hard-15, trap-15 and trap-17 carry a project
+  version later than every version their history names. The answer key and the score are unchanged; the twelve entries
+  no longer await independent verification.
 
 ## [0.5.15] - 2026-11-28, not tagged
 
@@ -864,7 +886,9 @@ changing the section. Nothing else about them changed.
 - The criteria as data, the Python checker (eight rules), the README standard and critic, and reference exemplars in
   Python, Rust and C++23 that read one file of test vectors.
 
-[Unreleased]: https://github.com/wking53214/Burnish/compare/5261030fa85a523d75d7b9c599441573e464d18c...5261030fa85a523d75d7b9c599441573e464d18c
+[Unreleased]: https://github.com/wking53214/Burnish/compare/a57d4b615bfd2eb929576eeb5321d4366c1d9a43...a57d4b615bfd2eb929576eeb5321d4366c1d9a43
+[0.5.18]: https://github.com/wking53214/Burnish/compare/6a701d6e42b5473291cdd55b0d08f6df48ccab76...a57d4b615bfd2eb929576eeb5321d4366c1d9a43
+[0.5.17]: https://github.com/wking53214/Burnish/compare/6f9d87a76eedd51d0cbc40e393c0de966a2a05cc...a8960d5ceeffa16c1549d4a91487b4e8251bc3e2
 [0.5.16]: https://github.com/wking53214/Burnish/compare/791aa65960ed791e577048c03dd6098492865b8d...5261030fa85a523d75d7b9c599441573e464d18c
 [0.5.15]: https://github.com/wking53214/Burnish/compare/dc5b577f20696d07361c53555ee8fab508e7ed0f...e4c66cc32e05903c911a29a4cf35e606ba77de14
 [0.5.14]: https://github.com/wking53214/Burnish/compare/4761e8b8fdb12c3d74b018fad358d98e918e8ac8...515e9fd69bb0e24fd5f35a71fc1a358283921e60

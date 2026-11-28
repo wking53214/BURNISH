@@ -6,7 +6,8 @@ starts. Every route from an entry point to a package is one of three kinds:
 
   * load: every import on the way runs when the program starts,
   * guarded: an import on the way sits behind a `try` that expects the import to fail, or under `TYPE_CHECKING`, so the
-    program is written to go on without it,
+    program is written to go on without it. A `try` whose handler stops the program unconditionally (raise, sys.exit,
+    exit, quit, os._exit) is no guard: the import counts as loaded at start, or deferred inside a function,
   * deferred: an import on the way sits inside a function with no such guard; whether the function runs on every use
     cannot be told from here.
 
@@ -198,7 +199,7 @@ def _edges(tree: ast.AST, module: str, is_package: bool, modules: dict[str, Path
         if isinstance(node, ast.Call) and _calls_import_by_name(node):
             dynamic.append(node.lineno)
         function = in_function or isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda))
-        body_guard = in_guard or (isinstance(node, (ast.Try, ast.TryStar)) and any(map(_catches, node.handlers))) \
+        body_guard = in_guard or (isinstance(node, (ast.Try, ast.TryStar)) and _goes_on(node.handlers)) \
             or (isinstance(node, ast.If) and _is_type_checking(node.test))
         for name, value in ast.iter_fields(node):
             for child in value if isinstance(value, list) else [value]:
@@ -244,6 +245,30 @@ def _catches(handler: ast.ExceptHandler) -> bool:
         return True
     named = handler.type.elts if isinstance(handler.type, ast.Tuple) else [handler.type]
     return any(isinstance(n, ast.Name) and n.id in _EXPECTS_IT_MAY_FAIL for n in named)
+
+
+#: Calls that end the program: a handler that makes one of these, or raises, stops rather than going on.
+_EXITS = frozenset({"exit", "quit", "_exit"})
+
+
+def _stops(handler: ast.ExceptHandler) -> bool:
+    """The handler stops the program unconditionally: one of its own statements raises or calls sys.exit, exit, quit or
+    os._exit. A stop under a condition (`if ...: raise`) is not counted: the handler may go on."""
+    for statement in handler.body:
+        if isinstance(statement, ast.Raise):
+            return True
+        call = statement.value if isinstance(statement, ast.Expr) else None
+        if isinstance(call, ast.Call):
+            name = call.func.attr if isinstance(call.func, ast.Attribute) else getattr(call.func, "id", "")
+            if name in _EXITS:
+                return True
+    return False
+
+
+def _goes_on(handlers: list[ast.ExceptHandler]) -> bool:
+    """A `try` is a guard when a handler expects the import to fail and no such handler stops the program."""
+    catching = [h for h in handlers if _catches(h)]
+    return bool(catching) and not any(map(_stops, catching))
 
 
 def _is_type_checking(test: ast.expr) -> bool:
