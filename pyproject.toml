@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "burnish"
-version = "0.5.15"
+version = "0.5.16"
 description = "What makes code beautiful, written down, checked, and applied to itself"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -39,7 +39,7 @@ burnish = "burnish.cli:run"
 
 [project.optional-dependencies]
 finisher = [
-    "warden @ git+https://github.com/wking53214/Warden.git@0875be47808b3b7e2f1f99f9666d8b1441a2410c",  # Warden 1.0.0
+    "warden @ git+https://github.com/wking53214/Warden.git@a0a8e36d8d672fe3f7f5be12445a18dd343e0ac0",  # Warden 1.0.0
 ]
 dev = ["burnish[finisher]", "pytest>=8", "ruff~=0.17", "mypy~=2.4"]
 
