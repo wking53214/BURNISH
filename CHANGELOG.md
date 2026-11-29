@@ -12,6 +12,26 @@ the true head by the commit that last wrote it.
 
 ## [Unreleased]
 
+## [0.5.22] - 2026-11-28, not tagged
+
+### Added
+
+- Ceiling counts (`burnish.verify.claims`, `burnish.verify.drift`), Campaign 2 part 6. A sentence about the whole suite's
+  size that sets a ceiling ("The suite has under 5 tests", "Fewer than 100 tests exist", "At most 5 tests exist", "Up to
+  5 tests are collected") is compared with the collected count and contradicted only when the count is above it: "under",
+  "fewer than", "less than" and "below" leave the number out, "at most" and "up to" keep it in. The same ceiling is
+  judged against a measured suite when Warden hands one in. With nothing collected it is unverifiable like any count.
+
+### Fixed
+
+- "The suite has under 5 tests" failed a true README with "states a count of 5". Ceiling words were read as exact counts.
+- "About 20 tests" failed with 19 or 21 collected. An approximate count ("about", "around", "roughly", "nearly", "almost",
+  "approximately", "approx", "circa") has no edge to test and is now never judged; it is counted with the mentions that
+  belong to something else, and changes no outcome.
+- "Up to 5 tests run in parallel" failed with 20 collected. A ceiling is read only when the sentence ends right after
+  "tests" or goes on to "in total", "exist", "collected" or "in the suite"; a ceiling on a count said to pass is not judged.
+- Two claims with the same number and different limits ("The suite has 5 tests", "at most 5 tests") are both read.
+
 ## [0.5.21] - 2026-11-28, not tagged
 
 ### Added
@@ -939,7 +959,8 @@ changing the section. Nothing else about them changed.
 - The criteria as data, the Python checker (eight rules), the README standard and critic, and reference exemplars in
   Python, Rust and C++23 that read one file of test vectors.
 
-[Unreleased]: https://github.com/wking53214/Burnish/compare/353e7b1a41a385255fd83d30e61cee67d5c165e9...353e7b1a41a385255fd83d30e61cee67d5c165e9
+[Unreleased]: https://github.com/wking53214/Burnish/compare/9126988b3c363d4fafb58be0243fb56aea6e53c8...9126988b3c363d4fafb58be0243fb56aea6e53c8
+[0.5.22]: https://github.com/wking53214/Burnish/compare/353e7b1a41a385255fd83d30e61cee67d5c165e9...9126988b3c363d4fafb58be0243fb56aea6e53c8
 [0.5.21]: https://github.com/wking53214/Burnish/compare/ed2d1cd616b973ccf10adb66db92bea55d76243e...353e7b1a41a385255fd83d30e61cee67d5c165e9
 [0.5.20]: https://github.com/wking53214/Burnish/compare/ef34aac2ac468133a39a7240099d7724d702de4e...ed2d1cd616b973ccf10adb66db92bea55d76243e
 [0.5.19]: https://github.com/wking53214/Burnish/compare/cc73a4fcb5affa8fa5615f7554cabfae6c546447...ef34aac2ac468133a39a7240099d7724d702de4e

@@ -561,14 +561,22 @@ def check_test_claims(readme: str, collected: Optional[int] = None) -> list[Drif
             out.append(Drift("tests", words, problem, "unverifiable", claim.line,
                              _provenance(words, claim.line, (), _NOTHING_MEASURED, "none", _SUITE_NOT_READ, problem)))
             continue
-        if claim.at_least:
+        if claim.bound:   # a ceiling on the suite's size: only a collected count above it contradicts
+            wrong = collected >= claim.number if claim.bound == "lt" else collected > claim.number
+        elif claim.at_least:
             wrong = collected < claim.number
         elif claim.kind == "count":
             wrong = claim.number != collected
         else:   # says they pass: more passing than collected is impossible, and "N/M" names the whole suite
             wrong = claim.number > collected or (claim.total is not None and claim.total != collected)
         given = (Source("", 0, f"the collected count given with --collected ({collected})"),)
-        if wrong:
+        if wrong and claim.bound:
+            edge = "below" if claim.bound == "lt" else "at most"
+            problem = (f"The README puts a ceiling on the suite ({edge} {claim.number}); the suite collects {collected}, "
+                       "which breaks it. These disagree.")
+            out.append(Drift("tests", words, problem, "disagrees", claim.line,
+                             _provenance(words, claim.line, given, _COLLECTED_METHOD, "direct", _COLLECTED_NOT_READ, problem)))
+        elif wrong:
             problem = f"The README states a count of {claim.number}; the suite collects {collected}. These disagree."
             out.append(Drift("tests", words, problem, "disagrees", claim.line,
                              _provenance(words, claim.line, given, _COLLECTED_METHOD, "direct", _COLLECTED_NOT_READ, problem)))
@@ -584,8 +592,8 @@ _NOTHING_MEASURED = ("Looked for a measured count to compare with: none was hand
                      "--collected count).")
 _SUITE_NOT_READ = ("the suite itself: Burnish counts and runs no tests",)
 _COLLECTED_METHOD = ("Compared the README's number with the collected count: an 'at least' figure must not exceed it, a bare "
-                     "count must equal it, a count said to pass must not exceed it, and the second number of an N/M figure "
-                     "must equal it.")
+                     "count must equal it, a ceiling ('under', 'at most') must not be passed, a count said to pass must not "
+                     "exceed it, and the second number of an N/M figure must equal it.")
 _COLLECTED_NOT_READ = ("whether the collected tests pass: a collected count is a count, not a result",
                        "which tests were collected: only the total was given")
 

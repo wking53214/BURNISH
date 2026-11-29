@@ -10,7 +10,7 @@ What makes code beautiful, written down, checked, and applied to itself.
 
 [Install](#install) | [Usage](#usage) | [What works](#what-works-and-what-shows-it) | [What does not](#what-does-not-work-or-is-not-proven) | [Known defects](#known-defects-open) | [Architecture](#architecture) | [Languages](#languages) | [FAQ](#faq) | [Design](docs/DESIGN.md) | [Criteria](docs/CRITERIA.md) | [README standard](docs/README_STANDARD.md)
 
-**Status:** version 0.5.21, alpha, maintained by one person. The Python checker, the README critic, the claims critic and the finisher are tested (see [What works](#what-works-and-what-shows-it)). The finisher tidies trailing whitespace and keeps one generated, clearly marked facts section in the README. The rewrites for names, comments and guards are designed and **not built**; see [What does not work](#what-does-not-work-or-is-not-proven).
+**Status:** version 0.5.22, alpha, maintained by one person. The Python checker, the README critic, the claims critic and the finisher are tested (see [What works](#what-works-and-what-shows-it)). The finisher tidies trailing whitespace and keeps one generated, clearly marked facts section in the README. The rewrites for names, comments and guards are designed and **not built**; see [What does not work](#what-does-not-work-or-is-not-proven).
 
 ## What this is
 
@@ -36,7 +36,7 @@ On 2026-10-08 the critic, the narrative reader and the README compiler were remo
 ## Install
 
 ```bash
-pip install git+https://github.com/wking53214/Burnish.git   # installs main, which is 0.5.21 (set 2026-11-28)
+pip install git+https://github.com/wking53214/Burnish.git   # installs main, which is 0.5.22 (set 2026-11-28)
 ```
 
 This also installs [CNS](https://github.com/wking53214/CNS), the shared data shapes Burnish reads and writes, pinned in
@@ -234,6 +234,10 @@ Four kinds of sentence are checked against the tree, not just against the README
   finisher runs under Warden the measured suite is used instead. A count that cannot be true is reported either way.
   A collected count is a count, not a result: "240 tests pass" with 240 or more collected is still unverifiable, since
   nobody measured whether they pass, and the critic ends INCOMPLETE.
+  A ceiling on the suite's size ("under 5 tests", "at most 5 tests") is broken only by a collected count above it, with
+  the edge exact ("under 5" breaks at 5, "at most 5" at 6). An approximate count ("about 20 tests") has no edge to test
+  and is never judged; it is counted with the mentions that belong to something else. A ceiling on something other than
+  the suite ("up to 5 tests run in parallel") is not read as a claim about the suite.
   The simplest honest README states no such number.
 
 Every finding in the `burnish critic` report says where it comes from, so a reviewer can repeat it without trusting
@@ -410,6 +414,8 @@ Each line names the test, the CI job (`.github/workflows/ci.yml`: `python` on 3.
 
 - **`check` still flags some names a library cannot change.** Since 0.5.6 a CapWords function that a class-named decorator turns into an object (`@_SpecialForm def Self`) keeps its name. A CapWords factory function with no such decorator (`NamedTuple`, `IntVar`) and a lower-case class used as a callable (`deprecated`, `sentinel`) are still reported by PY-NAME: 4 findings in typing_extensions in the outside run. PEP 8 allows both. No test holds this yet.
 - **The test-count check misses wordy counts.** It reads digits (with a comma, dot, space, apostrophe or underscore between thousands), a number of thousands such as "1k", and number words from two to 999 ("twelve", "twenty-one", "two hundred"). It does not read "about a thousand tests pass", "a couple of hundred tests pass", "1.5 million tests pass" or a number worded above 999, and none of those is misread as a smaller count (`tests/test_count_forms.py::test_wordier_counts_are_still_missed_and_never_misread_as_a_smaller_number`). `tests/test_readme_ledger.py::test_the_worded_test_count_gap_is_still_open` holds this sentence to the code: it fails the day the gap closes, so this line must then be removed.
+- **The ceiling and approximate readings use a short list of words.** A ceiling is read after "under", "fewer than", "less than", "below", "at most", "up to" or "a maximum of", and only when the sentence ends right after "tests" or goes on to "in total", "exist", "collected" or "in the suite". "No more than" and "not more than" are read as denials and left alone. A ceiling on a count said to pass ("under 5 tests pass") is not judged, because a collected count cannot say how many pass. An approximate count is read after "about", "around", "roughly", "nearly", "almost", "approximately", "approx" or "circa" or a tilde. `tests/test_count_bounds.py` holds each of these.
+- **Some sentences that say the suite is green are not read at all, and an unmeasured "all tests pass" ends PASS.** "Every test passes", "The tests are green" and "No tests fail" are not read, so nothing is said about them. "All tests pass" is read and marked not settled, but the outcome stays PASS where an unbacked count ends INCOMPLETE. No test holds this yet.
 - **Python files that start with a byte order mark are skipped, not tidied.** Warden's own syntax check cannot read them, so the file is left alone and a note says so (`tests/test_stable_and_careful.py::test_a_python_file_with_a_bom_is_left_alone`).
 - **A README that ends inside an unclosed code block is left alone,** so it gets no generated section (`tests/test_stable_and_careful.py::test_a_readme_that_ends_inside_a_code_fence_is_left_alone`).
 - **A `README.rst`, `README.txt` or `README` with no extension is not changed.** Burnish says so in its notes and reports a count mismatch there, but writes no section (`tests/test_stable_and_careful.py::test_an_unsupported_readme_is_not_converted_and_no_markdown_one_appears`).
@@ -423,6 +429,9 @@ Each line names the test, the CI job (`.github/workflows/ci.yml`: `python` on 3.
 ## What broke and how it was fixed
 
 Newest first. Each entry says what was wrong, how it was found when that is known, the version that fixed it, and what now stops it coming back: a named test, or "no test yet". The sources are `CHANGELOG.md`, `git log` and the tests. Where a fix was incomplete or wrong, the entry says so. Open problems are under "Known defects (open)". Before 0.3.0 the version string stayed 0.2.0 while the work went on, so the entries under 0.2.0 carry the dates and commits of the fixes.
+
+**0.5.22** (2026-11-28)
+- *A README could say "under 5 tests" or "about 20 tests", be true, and fail.* The test-count reader knew only "at least" and "over"; any other word before a number left an exact count, so "The suite has under 5 tests" failed with 2 collected, "Fewer than 100 tests exist" failed with 20, "About 20 tests" failed with 19 or 21, and "Up to 5 tests run in parallel" failed with 20 though it says nothing about the suite's size. That is a FAIL that is not a contradiction. Found by pressure-testing 0.5.21 for Campaign 2, part 6. Now a ceiling on the suite's size is broken only by a collected count above it, an approximate count is never judged, and a ceiling about something else is left alone (the owner's choice A). Red-teaming the options found three faults in the first plan, fixed before building: an invented "far off" tolerance for approximate counts (they are not judged at all), a ceiling word taken from sentences about something other than the suite's size, and the open or closed edge. Guard: `tests/test_count_bounds.py`.
 
 **0.5.19** (2026-11-28)
 - *A README could pin or require a dependency version the project does not allow, and pass.* "Requires requests 2.31 or newer" next to `requests<2` ended PASS, listed only as unread, and "Pinned to requests 2.31.0" was called a missing git pin and failed a correct README. Found by pressure-testing 0.5.20 for Campaign 2, part 5. Now a version a README pins or requires is compared with the declared requirement, which can back it, and is contradicted only when the declared range rules it out (the owner's choice A, support only). Red-teaming the change found one more fault, fixed in it: a sentence pinning a git dependency was read as a version claim and raised a false alarm on a planted repository. The git-pin check also read a quoted example as the README's own claim, so the README could not show its own examples; quotations are now skipped. Guard: `tests/test_dependency_claims.py::test_a_contradiction_names_the_declaration_and_the_readme_line`, `tests/test_dependency_claims.py::test_a_pypi_pin_is_no_longer_called_a_missing_git_pin` and `tests/test_dependency_claims.py::test_a_git_pin_is_still_checked`.
