@@ -191,7 +191,7 @@ def everything_tree(root: Path) -> None:
     an import of cns, a file that is not UTF-8, tests, docs, hidden files, an empty folder, links and a read-only file."""
     _write(root, {
         "pyproject.toml": ('[project]\nname = "demo"\nversion = "0.1.0"\ndependencies = ["click>=8"]\n\n'
-                           '[project.optional-dependencies]\ncns = ["cns @ git+https://github.com/wking53214/CNS.git@v4.1.0"]\n'),
+                           '[project.optional-dependencies]\ncns = ["cns @ git+https://github.com/wking53214/CNS.git@v4.3.0"]\n'),
         "README.md": ("# demo\n\nDemo has 3 tests and is production ready.\n\n## Install\n\n    pip install demo\n\n"
                       "See [the guide](docs/guide.md). It does not talk to the network.\n"),
         "PROVENANCE.md": "# Provenance\n\nWritten for this test.\n",

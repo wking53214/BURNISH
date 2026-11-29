@@ -70,7 +70,7 @@ KINDS = tuple(_CLASSES)
 _CLAIM_VERB = re.compile(r"\b(?:is|are|isn't|aren't|runs?|works?|supports?|supported|tested|ships?|deploys?|builds?|"
                          r"starts?|handles?|scales?|has|have|gives?|keeps?|stays?|remains?|passes|covers?|reaches?|"
                          r"installs?|needs?|requires?|uses?|targets)\b", re.I)
-#: A pin of a git dependency ("pinned by its release tag (@v4.2.0)") is read by the git-pin check, not as a version claim.
+#: A pin of a git dependency ("pinned by its release tag (@v4.3.0)") is read by the git-pin check, not as a version claim.
 _GIT_PIN = re.compile(r"@|\b(?:tag|tags|release|commit|sha|ref|branch)\b", re.I)
 _REPORTED = re.compile(r"\b(?:said|claimed|stated|wrote|reported|read|according\s+to)\b", re.I)
 _WORD = re.compile(r"[A-Za-z0-9_']+")

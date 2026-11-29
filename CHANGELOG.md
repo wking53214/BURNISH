@@ -12,6 +12,12 @@ the true head by the commit that last wrote it.
 
 ## [Unreleased]
 
+## [0.5.24] - 2026-11-29, not tagged
+
+### Changed
+
+- The CNS pin moves from `v4.2.0` to `v4.3.0` (`3f033c3d4dbefefdc8e1517696466de8cc7932f5`) in `pyproject.toml`. Reason: CNS 4.3.0 is the current release and every repository that pins CNS moves to it. No Burnish code changed.
+
 ## [0.5.23] - 2026-11-28, not tagged
 
 ### Changed
@@ -976,7 +982,8 @@ changing the section. Nothing else about them changed.
 - The criteria as data, the Python checker (eight rules), the README standard and critic, and reference exemplars in
   Python, Rust and C++23 that read one file of test vectors.
 
-[Unreleased]: https://github.com/wking53214/Burnish/compare/1472df76b60ba7f1bf9153988a3623ac3289780a...1472df76b60ba7f1bf9153988a3623ac3289780a
+[Unreleased]: https://github.com/wking53214/Burnish/compare/6301ca2d540e11893f3684f3cc53da0598cd5751...6301ca2d540e11893f3684f3cc53da0598cd5751
+[0.5.24]: https://github.com/wking53214/Burnish/compare/1472df76b60ba7f1bf9153988a3623ac3289780a...6301ca2d540e11893f3684f3cc53da0598cd5751
 [0.5.23]: https://github.com/wking53214/Burnish/compare/9126988b3c363d4fafb58be0243fb56aea6e53c8...1472df76b60ba7f1bf9153988a3623ac3289780a
 [0.5.22]: https://github.com/wking53214/Burnish/compare/353e7b1a41a385255fd83d30e61cee67d5c165e9...9126988b3c363d4fafb58be0243fb56aea6e53c8
 [0.5.21]: https://github.com/wking53214/Burnish/compare/ed2d1cd616b973ccf10adb66db92bea55d76243e...353e7b1a41a385255fd83d30e61cee67d5c165e9
