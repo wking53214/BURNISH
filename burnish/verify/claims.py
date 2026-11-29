@@ -72,6 +72,14 @@ _PASS_AFTER = re.compile(rf"^\s+(?:(?:all|are|now|currently)\s+)*{_PASSING}\b", 
 _TAIL = re.compile(r"^(?:[ \t]*(?:[,.;:)!|]|\n|$)|\s+(?:in\s+total|total|(?:are\s+)?collected|exists?|ran|runs?|covers?|covering|"
                    r"in\s+the\s+suite|in\s+this\s+repo\w*|and)\b)", re.I)
 _LOWER_BOUND = re.compile(r"(?:at least|over|more than|above|\d\s*\+|plus)\s*$", re.I)
+#: A ceiling: "under", "fewer than", "less than" and "below" leave the number out; "at most" and "up to" keep it in.
+_CEILING_BELOW = re.compile(r"\b(?:under|fewer\s+than|less\s+than|below)\s+$", re.I)
+_CEILING_UP_TO = re.compile(r"\b(?:at\s+most|up\s+to|a\s+maximum\s+of|maximum\s+of)\s+$", re.I)
+#: An approximate count has no edge to test, so it is never judged.
+_APPROXIMATE = re.compile(r"(?:\b(?:about|around|roughly|nearly|almost|approximately|approx|circa)\.?\s+|~\s*)$", re.I)
+#: A ceiling is read only when the sentence is about the whole suite's size, not what the tests do ("run in parallel").
+_CEILING_TAIL = re.compile(r"^(?:[ \t]*(?:[,.;:)!|]|\n|$)|\s+(?:in\s+total|total|(?:are\s+)?collected|exists?|"
+                           r"in\s+the\s+suite|in\s+this\s+repo\w*)\b)", re.I)
 _NO_SKIPS = re.compile(r"\b(?:no|zero|without|never|0|none|nothing)\s+(?:tests?\s+)?(?:skips?|skipped|skipping)\b|"
                        r"\bskip-free\b|\bnone\s+(?:are\s+)?skipped\b", re.I)
 
@@ -98,7 +106,8 @@ _LEAD_INS = frozenset((
     "collected contains holds runs run ran adds added totals totalling totaling reaching reached leaving leaves "
     "comprising numbering counts gained gains gain grew grown grows growing minus removed removes dropped drops extra "
     "net more fewer claimed reported said currently presently there here we suite tests test total full entire whole "
-    "every so ci pytest also now currently ships includes include including currently least above").split())
+    "every so ci pytest also now currently ships includes include including currently least above most less below "
+    "approximately approx almost circa maximum").split())
 #: A named part before the count: "the parser module has 3 tests" counts one module, not the suite.
 _NAMED_PART = re.compile(r"\b([A-Za-z][\w.\-]*)\s+(?=(?:module|package|subpackage|file|class|function|component|plugin|"
                          r"crate)\b)", re.I)
@@ -139,6 +148,9 @@ class TestClaim:
     no_skips: bool = False   # the sentence says nothing was skipped
     #: The line of the README text it was read from, counting from 1 (0 when not known).
     line: int = 0
+    #: "" for an exact or floor count; "lt" (under, fewer than) or "le" (at most, up to) for a ceiling on the suite's size;
+    #: "unjudged" for a count with no edge to test (approximate, or a ceiling on something other than the suite's size).
+    bound: str = ""
 
 
 def prose(readme_text: str) -> str:
@@ -273,6 +285,18 @@ def _scoped(text: str, start: int, end: int) -> bool:
     return False
 
 
+def _bound(head: str, following: str, says_pass: bool) -> str:
+    """How the words before a count limit it: "" (exact, or a floor), "lt", "le" or "unjudged" (see TestClaim.bound)."""
+    if _LOWER_BOUND.search(head):
+        return ""
+    if _APPROXIMATE.search(head):
+        return "unjudged"
+    ceiling = "lt" if _CEILING_BELOW.search(head) else "le" if _CEILING_UP_TO.search(head) else ""
+    if ceiling and (says_pass or not _CEILING_TAIL.match(following)):
+        return "unjudged"
+    return ceiling
+
+
 def _candidates(text: str) -> Iterator[tuple[int, int, TestClaim, re.Match[str]]]:
     """Every phrase that could be a test-count claim: (start, end, claim or None, why-not-judged)."""
     for match in _RATIO.finditer(text):
@@ -289,7 +313,9 @@ def _candidates(text: str) -> Iterator[tuple[int, int, TestClaim, re.Match[str]]
         before = text[max(0, match.start() - 12):match.start()]
         kind = "passing" if says_pass else "count"
         yield match.start(), match.end(), TestClaim(clean(match.group(0), 80), _int(match.group(2)), kind,
-                                                   bool(_LOWER_BOUND.search(before))), match
+                                                   bool(_LOWER_BOUND.search(before)),
+                                                   bound=_bound(text[max(0, match.start() - 20):match.start()], following,
+                                                                says_pass)), match
     for match in _GREEN.finditer(text):
         yield match.start(), match.end(), TestClaim(clean(match.group(0), 80), 0, "green"), match
 
@@ -297,20 +323,20 @@ def _candidates(text: str) -> Iterator[tuple[int, int, TestClaim, re.Match[str]]
 def _read(readme_text: str) -> tuple[list[TestClaim], int]:
     """The claims about this suite, in order of appearance, and how many other mentions were not judged."""
     text, lines = _prose_and_lines(readme_text)
-    found: dict[int, tuple[int, TestClaim]] = {}
+    found: dict[tuple[int, str], tuple[int, TestClaim]] = {}
     unchecked: set[int] = set()
     for start, end, claim, _ in _candidates(text):
         if _not_a_claim(text, start, end):
             continue
-        if claim.kind != "green" and _scoped(text, start, end):
+        if claim.kind != "green" and (claim.bound == "unjudged" or _scoped(text, start, end)):
             unchecked.add(start)
             continue
         sentence = _sentence(text, start) + text[start:end] + _sentence_after(text, end)
-        key = claim.number if claim.kind != "green" else -1
+        key = (claim.number, claim.bound) if claim.kind != "green" else (-1, "")
         earlier = found.get(key)
         first = min(start, earlier[0]) if earlier else start
         claim = TestClaim(claim.text, claim.number, claim.kind, claim.at_least, claim.total,
-                          bool(_NO_SKIPS.search(sentence)), _line_at(text, lines, start))
+                          bool(_NO_SKIPS.search(sentence)), _line_at(text, lines, start), claim.bound)
         if earlier is None or (claim.kind == "passing" and earlier[1].kind == "count"):
             found[key] = (first, claim)
     return [claim for _, claim in sorted(found.values(), key=lambda item: item[0])], len(unchecked)
@@ -373,7 +399,8 @@ def judge(claim: TestClaim, suite: Optional[SuiteRun]) -> tuple[bool, str]:
     "tests", so Ghost Tools does not read the report as a new claim of its own, and it states none of the measured counts:
     a count is a snapshot that goes stale, and some repositories fail a README that carries one.
     """
-    what = "that all tests pass" if claim.kind == "green" else f"a count of {claim.number}"
+    what = ("that all tests pass" if claim.kind == "green" else
+            f"a ceiling of {claim.number}" if claim.bound else f"a count of {claim.number}")
     if suite is None or not suite.ran:
         return False, f"The README says {what}; this is unmeasured because the test suite did not run."
     seen = suite.passed
@@ -382,6 +409,8 @@ def judge(claim: TestClaim, suite: Optional[SuiteRun]) -> tuple[bool, str]:
     clean_run = suite.failed == 0 and suite.errors == 0
     if claim.kind == "green":
         agrees = clean_run and seen > 0 and not (claim.no_skips and skipped)
+    elif claim.bound:   # a ceiling on the suite's size: every test that ran counts, whatever its result
+        agrees = everything < claim.number if claim.bound == "lt" else everything <= claim.number
     elif claim.at_least:
         agrees = seen >= claim.number
     elif claim.kind == "passing":
