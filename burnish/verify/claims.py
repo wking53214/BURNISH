@@ -64,8 +64,24 @@ _STANDALONE = r"(?<![\w.,/\-])"
 _RATIO = re.compile(rf"{_STANDALONE}{_NUMBER}\s*/\s*{_NUMBER}\s+(?:tests?\s+)?{_PASSING}\b", re.I)
 _COUNT = re.compile(
     rf"{_STANDALONE}(?P<all>all\s+)?{_NUMBER}\s+(?:(?P<q>[A-Za-z][\w-]*)\s+)?tests?(?:\s+cases?)?\b(?![\w/\-]|\.\w)", re.I)
+#: "pass" as a verb of motion ("passes through the fixture", "passed to the runner") is not the suite passing.
+_NOT_MOTION = r"(?!\s+(?:through|to|by|along|over|into)\b)"
 _GREEN = re.compile(r"\ball\s+(?:of\s+)?(?:the\s+|our\s+|its\s+)?tests?\s+(?:are\s+|now\s+|currently\s+|all\s+)*"
-                    rf"{_PASSING}\b", re.I)
+                    rf"{_PASSING}\b{_NOT_MOTION}", re.I)
+#: The other ways to say the whole suite passes, read as the same claim: "every test passes", "the tests are green", "the test
+#: suite passes", "no tests fail". The subject must be the whole suite, never one file or one kind of test. They are read in
+#: the present tense only: "the tests passed in 0.5.20" is history, and history is not read.
+_PASSES_NOW = r"(?:pass|passes|passing|green)"
+_GREEN_OTHER = (
+    re.compile(rf"\bevery\s+(?:single\s+)?test\s+(?:is\s+|are\s+|now\s+|currently\s+)*{_PASSES_NOW}\b{_NOT_MOTION}", re.I),
+    re.compile(rf"\b(?:the|our)\s+(?:(?:whole|entire|full|complete|automated)\s+)?tests?(?:\s+suite)?\s+"
+               rf"(?:are\s+|is\s+|now\s+|currently\s+|all\s+)*{_PASSES_NOW}\b{_NOT_MOTION}", re.I),
+    re.compile(r"\bno\s+tests?\s+(?:is\s+|are\s+|now\s+|currently\s+)*(?:fail|fails|failing)\b(?!\s+to\b)", re.I),
+)
+#: Words that make a sentence an instruction or a description of a check, not a statement that the suite passes.
+_INSTRUCTION = re.compile(r"\b(?:sure|ensure|ensures|ensuring|verify|check|checks|checking|whether|so\s+that)\s+(?:that\s+)?$", re.I)
+#: A sentence that says what happens when, once or until the suite passes sets a condition; it does not say the suite passes.
+_WHEN_GREEN = re.compile(r"\b(?:when|whenever|once|until|as\s+soon\s+as)\b", re.I)
 #: Words that may sit between the number and "tests" and still leave it a count of the whole suite.
 _WHOLE = frozenset({"automated", "total", "pytest", "passing", "passed", "green"})
 _PASS_AFTER = re.compile(rf"^\s+(?:(?:all|are|now|currently)\s+)*{_PASSING}\b", re.I)
@@ -316,8 +332,12 @@ def _candidates(text: str) -> Iterator[tuple[int, int, TestClaim, re.Match[str]]
                                                    bool(_LOWER_BOUND.search(before)),
                                                    bound=_bound(text[max(0, match.start() - 20):match.start()], following,
                                                                 says_pass)), match
-    for match in _GREEN.finditer(text):
-        yield match.start(), match.end(), TestClaim(clean(match.group(0), 80), 0, "green"), match
+    for pattern in (_GREEN,) + _GREEN_OTHER:
+        for match in pattern.finditer(text):
+            lead = _clause(_sentence(text, match.start()), ",;:")
+            if _WHEN_GREEN.search(lead) or _INSTRUCTION.search(lead.rstrip() + " "):
+                continue
+            yield match.start(), match.end(), TestClaim(clean(match.group(0), 80), 0, "green"), match
 
 
 def _read(readme_text: str) -> tuple[list[TestClaim], int]:
