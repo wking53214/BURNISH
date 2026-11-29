@@ -173,6 +173,12 @@ def _dependency_name(spec: str) -> str:
     return _normal(match.group(1)) if match else ""
 
 
+def _plain_names(data: dict) -> frozenset[str]:
+    """The normal names of the declared dependencies that are not git pins."""
+    specs = [s for s in _dependency_strings(data)] + [s for _, s in _optional_strings(data)]
+    return frozenset(n for s in specs if not _GIT_DEP.match(s) and (n := _dependency_name(s)))
+
+
 def _pins(data: dict, text: str) -> list[_Pin]:
     pins = []
     for where, spec in [("", s) for s in _dependency_strings(data)] + _optional_strings(data):
@@ -218,16 +224,26 @@ def _pin_source(pin: _Pin) -> Source:
     return Source("pyproject.toml", pin.line, f"git pin {_describe(pin)}")
 
 
-def _pin_drift(text: str, lines: list[int], pins: list[_Pin]) -> tuple[list[Drift], list[Drift]]:
-    """(claims the pins contradict, claims that hold only because a pin sits in an optional dependency)."""
+def _pin_drift(text: str, lines: list[int], pins: list[_Pin],
+               others: frozenset[str] = frozenset()) -> tuple[list[Drift], list[Drift]]:
+    """(claims the pins contradict, claims that hold only because a pin sits in an optional dependency).
+
+    `others` holds the names of declared dependencies that are not git pins. A pin sentence that names one of them
+    ("Pinned to requests 2.31.0") is about that package, not a git pin, so it is not read here: the dependency version
+    check reads it.
+    """
     out: list[Drift] = []
     held: list[Drift] = []
     for match in _PIN_CLAIM.finditer(text):
+        if _QUOTED.search(text[max(0, match.start() - 2):match.start()]):
+            continue  # a quoted example is not the README's own claim
         ref = match.group("ref")
         words = clean(match.group(0), 80)
         line = _line_at(text, lines, match.start())
         near = _normal(text[max(0, match.start() - 60):match.end()]).replace("-", " ")
         named = [p for p in pins if p.name.replace("-", " ") in near]
+        if not named and any(re.search(rf"(?<![a-z0-9]){re.escape(name.replace('-', ' '))}(?![a-z0-9])", near) for name in others):
+            continue
         subject = named or pins
         method = _PIN_METHOD if named or not subject else (
             _PIN_METHOD + " The sentence names no pinned dependency, so it was compared with every pin.")
@@ -594,7 +610,7 @@ def _tree_claims(root: Path, readme: Optional[str]) -> tuple[list[Drift], list[D
     if project is None:
         return [], []
     data, raw = project
-    pin_against, pin_held = _pin_drift(text, lines, _pins(data, raw))
+    pin_against, pin_held = _pin_drift(text, lines, _pins(data, raw), _plain_names(data))
     dep_against, dep_held = _dependency_drift(root, text, lines, data, raw)
     return _unique(pin_against + dep_against), _unique(pin_held + dep_held)
 
