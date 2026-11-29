@@ -50,7 +50,8 @@ def _state(tmp_path: Path, readme: str, **tree: str) -> tuple[State | None, Crit
     report = PoetryCritic().critique(_tree(tmp_path, readme, **tree))
     rows = _rows(report)
     assert len(rows) <= 1, [r.text for r in rows]
-    return (rows[0].verdict.state if rows else None), report
+    verdict = rows[0].verdict if rows else None
+    return (verdict.state if verdict is not None else None), report
 
 
 S, C, U = State.EVIDENCE_SUPPORTS, State.EVIDENCE_CONTRADICTS, State.EVIDENCE_INSUFFICIENT
@@ -97,7 +98,7 @@ def test_the_verdict_for_a_dependency_claim(tmp_path: Path, readme: str, deps: s
 def test_two_names_in_one_sentence_are_two_claims(tmp_path: Path) -> None:
     report = PoetryCritic().critique(
         _tree(tmp_path, "Requires requests 2.31 or newer and tomli 2.0 or newer.", deps='["requests>=2.31", "tomli>=2.0"]'))
-    assert sorted(r.verdict.state.value for r in _rows(report)) == [S.value, S.value]
+    assert sorted(r.verdict.state.value for r in _rows(report) if r.verdict is not None) == [S.value, S.value]
 
 
 @pytest.mark.parametrize(
@@ -154,7 +155,9 @@ def test_a_contradiction_names_the_declaration_and_the_readme_line(tmp_path: Pat
 
 def test_what_was_not_read_is_said(tmp_path: Path) -> None:
     _, report = _state(tmp_path, "Requires requests 2.31 or newer.", deps='["requests>=2.31"]')
-    said = " ".join(_rows(report)[0].provenance.not_inspected).lower()
+    provenance = _rows(report)[0].provenance
+    assert provenance is not None
+    said = " ".join(provenance.not_inspected).lower()
     for word in ("requirements", "lock", "system"):
         assert word in said
 
