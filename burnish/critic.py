@@ -32,6 +32,7 @@ from .narrative import Narrative, inspect_tree
 from .provenance import Provenance, Source
 from .textsafe import clean
 from .verify.census import Mention, claim_like
+from .verify.dependencies import dependency_claims, judge_dependency, read_dependencies
 from .verify.evidence import read_tree
 from .verify.identify import _QUOTED as _QUOTED_WORDS
 from .verify.identify import requirement_claims
@@ -195,6 +196,7 @@ class PoetryCritic:
         not_checked = _check_requirements(nar, readme, notes)
         _check_python_versions(nar, readme, notes)
         not_checked += _check_platforms(nar, readme, notes)
+        _check_dependency_versions(nar, readme, notes)
         unchecked = unchecked_mentions(nar.readme_text)
         _check_historical_as_current(nar, readme, notes)
         _check_ownership(nar, notes)
@@ -511,15 +513,51 @@ def _check_platforms(nar: Narrative, readme: _Readme, notes: _Notes) -> list[Cla
     return not_checked
 
 
+def _check_dependency_versions(nar: Narrative, readme: _Readme, notes: _Notes) -> None:
+    """Claims about the version of a package the program depends on (see `burnish.verify.dependencies`).
+
+    EVIDENCE_CONTRADICTS (a README pin or floor the declared range rules out) makes the outcome FAIL, and
+    EVIDENCE_INSUFFICIENT makes it INCOMPLETE. A package nothing shows is not judged: its sentence stays on the census.
+    """
+    if not nar.readme_exists:
+        return
+    evidence = read_dependencies(Path(nar.root))
+    if not evidence.readable:
+        return
+    seen: set[tuple[int, str]] = set()
+    for piece in pieces(nar.readme_text):
+        for claim in dependency_claims(piece, nar.name):
+            if (claim.line, claim.normal) in seen or not evidence.knows(claim.name):
+                continue
+            seen.add((claim.line, claim.normal))
+            verdict = judge_dependency(claim, evidence)
+            provenance = replace(verdict.provenance, claim_at=readme.at(claim.line))
+            verdict = Verdict(verdict.state, provenance)
+            supported = verdict.state is State.EVIDENCE_SUPPORTS
+            agreement = {State.EVIDENCE_SUPPORTS: "agrees", State.EVIDENCE_CONTRADICTS: "disagrees"}.get(
+                verdict.state, "unconfirmed")
+            epistemic = (EpistemicState.VERIFIED if supported else
+                         EpistemicState.ASSUMED if verdict.state is State.EVIDENCE_CONTRADICTS else EpistemicState.UNKNOWN)
+            notes.claims.append(Claim(text=claim.words, location="README", epistemic=epistemic, supported=supported,
+                                      note=provenance.reason, agreement=agreement,
+                                      label=f"README claim (dependency: {claim.normal})", kind="dependency",
+                                      provenance=provenance, verdict=verdict))
+            if verdict.state is State.EVIDENCE_CONTRADICTS:
+                notes.fail(provenance.reason)
+            elif verdict.state is State.EVIDENCE_INSUFFICIENT:
+                notes.unsupported.append(provenance.reason)
+
+
 #: The census classes a check already reads, by the kind of row that check makes. A row of that kind on a line of the
 #: sentence means the sentence was read for that class; every other class of the same sentence is still unread.
 _READ_BY = {"coverage": frozenset({"absolute"}), "security": frozenset({"absolute"}),
-            "python-version": frozenset({"python-version"}), "platform": frozenset({"platform"})}
+            "python-version": frozenset({"python-version"}), "platform": frozenset({"platform"}),
+            "dependency": frozenset({"dependency"})}
 
 
 #: The checks whose rows hold the clause they read, so a row takes off the census only the sentence holding that clause;
 #: another sentence on the same line (a bullet written as one long line) stays listed. Other rows take off the line.
-_BY_SENTENCE = frozenset({"python-version", "platform"})
+_BY_SENTENCE = frozenset({"python-version", "platform", "dependency"})
 
 
 def _plain(text: str) -> str:

@@ -12,6 +12,25 @@ the true head by the commit that last wrote it.
 
 ## [Unreleased]
 
+## [0.5.21] - 2026-11-28, not tagged
+
+### Added
+
+- Dependency version claims (`burnish.verify.dependencies`), Campaign 2 part 5. A sentence that pins a package ("Pinned to
+  requests==2.31.0", "requests is pinned to 2.31.0") or gives a floor ("Requires requests 2.31 or newer") is compared
+  with the requirement `pyproject.toml` declares. A matching pin or floor backs it. Only a declared range that rules the
+  README out contradicts it (the owner's choice A, support only). A range that allows the version, a package declared
+  only as an optional dependency, an environment marker, a form the reader does not take and a package that is imported
+  but not declared leave the claim not settled; a package nothing shows is not judged and stays on the census. A new
+  census class, `dependency`, lists such sentences when nothing read them.
+
+### Fixed
+
+- "Pinned to requests 2.31.0" was read by the git-pin check and failed a correct README with "pyproject.toml pins no git
+  dependency". A pin sentence that names a declared package that is not a git pin is now left to the new check.
+- The git-pin check read a quoted example ("Pinned to v9.9.9") as the README's own claim. A quotation is not a claim, as
+  in every other check; it is now skipped. Found while writing this release, when the README's own examples failed it.
+
 ## [0.5.20] - 2026-11-28, not tagged
 
 ### Changed
@@ -920,7 +939,8 @@ changing the section. Nothing else about them changed.
 - The criteria as data, the Python checker (eight rules), the README standard and critic, and reference exemplars in
   Python, Rust and C++23 that read one file of test vectors.
 
-[Unreleased]: https://github.com/wking53214/Burnish/compare/ed2d1cd616b973ccf10adb66db92bea55d76243e...ed2d1cd616b973ccf10adb66db92bea55d76243e
+[Unreleased]: https://github.com/wking53214/Burnish/compare/353e7b1a41a385255fd83d30e61cee67d5c165e9...353e7b1a41a385255fd83d30e61cee67d5c165e9
+[0.5.21]: https://github.com/wking53214/Burnish/compare/ed2d1cd616b973ccf10adb66db92bea55d76243e...353e7b1a41a385255fd83d30e61cee67d5c165e9
 [0.5.20]: https://github.com/wking53214/Burnish/compare/ef34aac2ac468133a39a7240099d7724d702de4e...ed2d1cd616b973ccf10adb66db92bea55d76243e
 [0.5.19]: https://github.com/wking53214/Burnish/compare/cc73a4fcb5affa8fa5615f7554cabfae6c546447...ef34aac2ac468133a39a7240099d7724d702de4e
 [0.5.18]: https://github.com/wking53214/Burnish/compare/6a701d6e42b5473291cdd55b0d08f6df48ccab76...a57d4b615bfd2eb929576eeb5321d4366c1d9a43

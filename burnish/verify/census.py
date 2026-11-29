@@ -60,12 +60,18 @@ _CLASSES: dict[str, re.Pattern[str]] = {
                                      r"all\s+features)\b", re.I),
     "build-deploy": re.compile(r"\b(?:deploy\w*|docker\w*|kubernetes|one\s+command)\b", re.I),
     "coverage": re.compile(r"\bcoverage\b", re.I),
+    # A dependency version claim: a verb of need or pinning and a version number. Python's own versions are the
+    # python-version class, so a number after "python" does not count.
+    "dependency": re.compile(r"\b(?:requires?|needs?|depends?\s+on|relies\s+on|pinned)\b(?:(?!\bpython\b)[^.;]|\.(?=\d))*?"
+                             r"(?<![\w.])v?\d+\.\d+", re.I),
 }
 KINDS = tuple(_CLASSES)
 
 _CLAIM_VERB = re.compile(r"\b(?:is|are|isn't|aren't|runs?|works?|supports?|supported|tested|ships?|deploys?|builds?|"
                          r"starts?|handles?|scales?|has|have|gives?|keeps?|stays?|remains?|passes|covers?|reaches?|"
                          r"installs?|needs?|requires?|uses?|targets)\b", re.I)
+#: A pin of a git dependency ("pinned by its release tag (@v4.2.0)") is read by the git-pin check, not as a version claim.
+_GIT_PIN = re.compile(r"@|\b(?:tag|tags|release|commit|sha|ref|branch)\b", re.I)
 _REPORTED = re.compile(r"\b(?:said|claimed|stated|wrote|reported|read|according\s+to)\b", re.I)
 _WORD = re.compile(r"[A-Za-z0-9_']+")
 _LONGEST = 160
@@ -81,7 +87,8 @@ def claim_like(readme_text: str) -> list[Mention]:
         text = _QUOTED.sub(" ", piece.text)
         if not _CLAIM_VERB.search(text) or _REPORTED.search(text) or _not_now(text):
             continue
-        kinds = tuple(kind for kind, pattern in _CLASSES.items() if pattern.search(text))
+        kinds = tuple(kind for kind, pattern in _CLASSES.items() if pattern.search(text)
+                      and not (kind == "dependency" and _GIT_PIN.search(text)))
         if not kinds:
             continue
         following = next((p.line for p in every[i + 1:] if p.line > piece.line), None)
