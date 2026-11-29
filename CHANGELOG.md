@@ -12,6 +12,23 @@ the true head by the commit that last wrote it.
 
 ## [Unreleased]
 
+## [0.5.23] - 2026-11-28, not tagged
+
+### Changed
+
+- An unmeasured claim that the whole suite passes ends INCOMPLETE (exit 4), like an unbacked count, Campaign 2 part 6b. It
+  was marked not settled on its row while the outcome stayed PASS. A collected count does not settle it either: it says how
+  many tests exist, not whether they pass. A measured suite still agrees with it or contradicts it, as before.
+- `readme-critic` lists such a sentence under the claims the tree cannot back and exits 1, as it already did for an
+  unbacked count.
+
+### Fixed
+
+- "Every test passes", "The tests are green", "The test suite passes" and "No tests fail" were not read at all. They are now
+  read as the same claim as "All tests pass" (`burnish.verify.claims`). A condition ("once all tests pass"), an instruction
+  ("make sure the tests pass"), "pass" as motion ("passes through the fixture") and history ("the tests passed in 0.5.20")
+  are not claims.
+
 ## [0.5.22] - 2026-11-28, not tagged
 
 ### Added
@@ -959,7 +976,8 @@ changing the section. Nothing else about them changed.
 - The criteria as data, the Python checker (eight rules), the README standard and critic, and reference exemplars in
   Python, Rust and C++23 that read one file of test vectors.
 
-[Unreleased]: https://github.com/wking53214/Burnish/compare/9126988b3c363d4fafb58be0243fb56aea6e53c8...9126988b3c363d4fafb58be0243fb56aea6e53c8
+[Unreleased]: https://github.com/wking53214/Burnish/compare/1472df76b60ba7f1bf9153988a3623ac3289780a...1472df76b60ba7f1bf9153988a3623ac3289780a
+[0.5.23]: https://github.com/wking53214/Burnish/compare/9126988b3c363d4fafb58be0243fb56aea6e53c8...1472df76b60ba7f1bf9153988a3623ac3289780a
 [0.5.22]: https://github.com/wking53214/Burnish/compare/353e7b1a41a385255fd83d30e61cee67d5c165e9...9126988b3c363d4fafb58be0243fb56aea6e53c8
 [0.5.21]: https://github.com/wking53214/Burnish/compare/ed2d1cd616b973ccf10adb66db92bea55d76243e...353e7b1a41a385255fd83d30e61cee67d5c165e9
 [0.5.20]: https://github.com/wking53214/Burnish/compare/ef34aac2ac468133a39a7240099d7724d702de4e...ed2d1cd616b973ccf10adb66db92bea55d76243e

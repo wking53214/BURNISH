@@ -551,9 +551,10 @@ def check_test_claims(readme: str, collected: Optional[int] = None) -> list[Drif
     """
     out = []
     for claim in test_claims(readme):
-        if claim.kind == "green":
-            continue
         words = clean(claim.text, 80)
+        if claim.kind == "green":   # no count can confirm it: unmeasured whatever --collected says, so never a contradiction
+            out.append(_unmeasured_green(words, claim.line, collected))
+            continue
         if collected is None:
             problem = (f"The README states a count of {claim.number} for the suite, and no measurement backs it: Burnish "
                        "counts no tests. Drop the number, or pass the collected count (--collected), or run the finisher "
@@ -586,6 +587,20 @@ def check_test_claims(readme: str, collected: Optional[int] = None) -> list[Drif
             out.append(Drift("tests", words, problem, "unverifiable", claim.line,
                              _provenance(words, claim.line, given, _COLLECTED_METHOD, "direct", _COLLECTED_NOT_READ, problem)))
     return out
+
+
+def _unmeasured_green(words: str, line: int, collected: Optional[int]) -> Drift:
+    """The drift for a claim that the whole suite passes when no suite result was handed in: checked, and not settled."""
+    if collected is None:
+        problem = ("The README says the whole suite passes, and no measurement backs it: Burnish runs no tests. Drop the "
+                   "sentence, or run the finisher through Warden for a measured result.")
+        return Drift("tests", words, problem, "unverifiable", line,
+                     _provenance(words, line, (), _NOTHING_MEASURED, "none", _SUITE_NOT_READ, problem))
+    problem = ("The README says the whole suite passes; a collected count says how many tests exist, not whether they pass, "
+               "so this was not measured here. Run the finisher through Warden for a measured result.")
+    given = (Source("", 0, "the collected count given with --collected"),)
+    return Drift("tests", words, problem, "unverifiable", line,
+                 _provenance(words, line, given, _COLLECTED_METHOD, "direct", _COLLECTED_NOT_READ, problem))
 
 
 _NOTHING_MEASURED = ("Looked for a measured count to compare with: none was handed in (no suite result from Warden and no "
