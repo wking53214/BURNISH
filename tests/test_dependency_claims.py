@@ -182,8 +182,8 @@ def test_only_the_sentence_read_leaves_the_census(tmp_path: Path) -> None:
 
 
 def test_a_git_pin_sentence_is_not_listed_as_a_dependency_version_claim(tmp_path: Path) -> None:
-    """The git-pin check owns "pinned by its release tag (@v4.2.0)": the census must not list it a second time."""
-    readme = "It is pinned by its release tag (@v4.2.0) and the commit 670246f."
+    """The git-pin check owns "pinned by its release tag (@v4.3.0)": the census must not list it a second time."""
+    readme = "It is pinned by its release tag (@v4.3.0) and the commit 3f033c3."
     report = PoetryCritic().critique(_tree(tmp_path, readme))
     assert not any("dependency" in m.kinds for m in report.unread)
 
@@ -196,7 +196,7 @@ def test_a_pypi_pin_is_no_longer_called_a_missing_git_pin(tmp_path: Path) -> Non
 
 
 def test_a_git_pin_is_still_checked(tmp_path: Path) -> None:
-    deps = '["cns @ git+https://github.com/x/cns@v4.2.0"]'
+    deps = '["cns @ git+https://github.com/x/cns@v4.3.0"]'
     report = PoetryCritic().critique(_tree(tmp_path, "Pinned to cns v9.9.9.", deps=deps))
     assert report.outcome is Outcome.FAIL
     assert [c.kind for c in report.claims if c.kind == "pin"]
@@ -210,7 +210,7 @@ def test_a_tree_without_pyproject_judges_no_dependency_name(tmp_path: Path) -> N
 
 def test_a_quoted_pin_example_is_not_a_claim(tmp_path: Path) -> None:
     """Found while writing 0.5.21: a README that quotes the example "Pinned to v9.9.9" failed on its own quotation."""
-    deps = '["cns @ git+https://github.com/x/cns@v4.2.0"]'
+    deps = '["cns @ git+https://github.com/x/cns@v4.3.0"]'
     report = PoetryCritic().critique(_tree(tmp_path, 'The pin check reads a sentence such as "Pinned to cns v9.9.9."', deps=deps))
     assert report.outcome.name == "PASS"
     assert not [c for c in report.claims if c.kind == "pin"]

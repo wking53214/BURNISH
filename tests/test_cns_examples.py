@@ -14,7 +14,7 @@ import pytest
 from burnish.cns_boundary import CnsRecommendation, analyse, to_dict
 
 PROJECT = '[project]\nname = "{name}"\nversion = "0.1.0"\ndependencies = [{deps}]\n{extra}'
-CNS_DEP = '"cns @ git+https://github.com/wking53214/CNS.git@v4.1.0"'
+CNS_DEP = '"cns @ git+https://github.com/wking53214/CNS.git@v4.3.0"'
 MODULE = '"""Demo."""\n'
 
 EXAMPLES: dict[str, tuple[dict[str, str], CnsRecommendation]] = {
