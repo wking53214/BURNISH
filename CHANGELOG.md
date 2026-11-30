@@ -12,6 +12,12 @@ the true head by the commit that last wrote it.
 
 ## [Unreleased]
 
+## [0.5.25] - 2026-11-30, not tagged
+
+### Changed
+
+- The Warden pin moves from `74082ab76fdbe59d996a99225e0031ccb2c4ad25` to `8c573b267d238a3637154f069488adb23b240496` (Warden 1.0.0 at both; `8c573b2` is Warden `main` after its PRs #85 and #86, requires CNS `v4.3.0` and pins ghost_tools `fcff0a0`), in `pyproject.toml`. Reason: the circuit's pins must agree, and JUDGE now pins `8c573b2`. No Burnish code changed.
+
 ## [0.5.24] - 2026-11-29, not tagged
 
 ### Changed
@@ -982,7 +988,8 @@ changing the section. Nothing else about them changed.
 - The criteria as data, the Python checker (eight rules), the README standard and critic, and reference exemplars in
   Python, Rust and C++23 that read one file of test vectors.
 
-[Unreleased]: https://github.com/wking53214/Burnish/compare/6301ca2d540e11893f3684f3cc53da0598cd5751...6301ca2d540e11893f3684f3cc53da0598cd5751
+[Unreleased]: https://github.com/wking53214/Burnish/compare/9b23a97e28f958ddb958e4d70969c25f3d8c9c95...9b23a97e28f958ddb958e4d70969c25f3d8c9c95
+[0.5.25]: https://github.com/wking53214/Burnish/compare/6301ca2d540e11893f3684f3cc53da0598cd5751...9b23a97e28f958ddb958e4d70969c25f3d8c9c95
 [0.5.24]: https://github.com/wking53214/Burnish/compare/1472df76b60ba7f1bf9153988a3623ac3289780a...6301ca2d540e11893f3684f3cc53da0598cd5751
 [0.5.23]: https://github.com/wking53214/Burnish/compare/9126988b3c363d4fafb58be0243fb56aea6e53c8...1472df76b60ba7f1bf9153988a3623ac3289780a
 [0.5.22]: https://github.com/wking53214/Burnish/compare/353e7b1a41a385255fd83d30e61cee67d5c165e9...9126988b3c363d4fafb58be0243fb56aea6e53c8
