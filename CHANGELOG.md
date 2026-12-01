@@ -12,6 +12,12 @@ the true head by the commit that last wrote it.
 
 ## [Unreleased]
 
+## [0.5.26] - 2026-12-01, not tagged
+
+### Changed
+
+- The CNS pin moves from `v4.3.0` to `v4.4.0` (`3c3321710eba7549bd13ee4c7e227399e4021722`), and the Warden pin from `8c573b267d238a3637154f069488adb23b240496` to `6e1d02b9544c0fa96b41612f7edb9e9a4cc2b576` (Warden 1.0.0 at both; the new one is Warden `main` after its PR #88 and requires CNS `v4.4.0`), in `pyproject.toml`. Reason: CNS 4.4.0 is the current release and every repository that pins CNS moves to it; pip cannot install two CNS URLs. No Burnish code changed.
+
 ## [0.5.25] - 2026-11-30, not tagged
 
 ### Changed
@@ -988,7 +994,8 @@ changing the section. Nothing else about them changed.
 - The criteria as data, the Python checker (eight rules), the README standard and critic, and reference exemplars in
   Python, Rust and C++23 that read one file of test vectors.
 
-[Unreleased]: https://github.com/wking53214/Burnish/compare/9b23a97e28f958ddb958e4d70969c25f3d8c9c95...9b23a97e28f958ddb958e4d70969c25f3d8c9c95
+[Unreleased]: https://github.com/wking53214/Burnish/compare/7b37ca51d1e1517246471fd60d1c15f46a3a67d9...7b37ca51d1e1517246471fd60d1c15f46a3a67d9
+[0.5.26]: https://github.com/wking53214/Burnish/compare/9b23a97e28f958ddb958e4d70969c25f3d8c9c95...7b37ca51d1e1517246471fd60d1c15f46a3a67d9
 [0.5.25]: https://github.com/wking53214/Burnish/compare/6301ca2d540e11893f3684f3cc53da0598cd5751...9b23a97e28f958ddb958e4d70969c25f3d8c9c95
 [0.5.24]: https://github.com/wking53214/Burnish/compare/1472df76b60ba7f1bf9153988a3623ac3289780a...6301ca2d540e11893f3684f3cc53da0598cd5751
 [0.5.23]: https://github.com/wking53214/Burnish/compare/9126988b3c363d4fafb58be0243fb56aea6e53c8...1472df76b60ba7f1bf9153988a3623ac3289780a
