@@ -27,7 +27,7 @@ Burnish is a Python checker with written standards for Rust and C++23. It is a w
 - **Depended on by.** UNKNOWN (not inspected here).
 - **Fail behavior.** Commands fail closed: a missing or unreadable path exits 2 with a reason, and a report nobody received is not a success. Weaker spots are under Known defects, for example the critics find claims by phrasing and the test-count check misses some wordy counts.
 
-EXECUTED 2026-11-18 at `1943a12` (`main`), Python 3.13, in a fresh environment after `pip install -e ".[dev]"`: `pytest` gave 663 passed, 0 failed, none skipped, once with this README and once with the README as it was before this section was added. `ruff check .`, `mypy`, `burnish check .`, `burnish critic .` and `burnish readme-critic . --tier over-the-top` each exit 0. The same count was recorded on 2026-11-15 at `6326fb1`, when only the four document-checking test files were re-run after the edit. Not run: CI on GitHub, Python 3.11 and 3.12, the Rust and C++ jobs.
+EXECUTED 2026-11-18 at `1943a12` (`main`), Python 3.13, in a fresh environment after `pip install -e ".[dev]"`: `pytest` gave 663 passed, 0 failed, none skipped, once with this README and once with the README as it was before this section was added. That count is from 2026-11-18 and is out of date: the suite has grown, and a run at `0a27f72` on 2026-12-09 gave 1570 passed, 0 failed, none skipped. `ruff check .`, `mypy`, `burnish check .`, `burnish critic .` and `burnish readme-critic . --tier over-the-top` each exit 0. The same count was recorded on 2026-11-15 at `6326fb1`, when only the four document-checking test files were re-run after the edit. Not run: CI on GitHub, Python 3.11 and 3.12, the Rust and C++ jobs.
 
 ## Why it exists
 
@@ -425,6 +425,7 @@ Each line names the test, the CI job (`.github/workflows/ci.yml`: `python` on 3.
 - **The README critic's size details are not in the section.** A gap whose reason holds a number (for example how many lines a README has) is written with its rule and plain reason and without the number, so a reader of the section does not see how long the README was. The command line still prints the number.
 - **The exact cmake release is not pinned.** The `cpp23` job asserts the cmake major version only, because the runner's cmake changed between runs. Pinning the release would need a pip-installed cmake.
 - **A broken stderr is out of scope.** If the one-line message about an undelivered report cannot be written either, the exit code is all there is. No test holds this.
+- **`RM-LIMITS` is a heading match.** It passes when any heading matches a fixed pattern (for example "Limitations" or "does not"), whatever the section says, and fails real limits written under a heading that does not match, such as "Limits". It does not judge what the section says.
 
 ## What broke and how it was fixed
 
@@ -623,7 +624,7 @@ Found by the round-6 independent audit of the final release set on 2026-10-23 an
 
 The whole circuit, as it stood before the owner released Burnish from it (2026-10-29), was run over this repository on 2026-10-22 and 2026-10-23. The counts below are dated records of that run. The record is the CNS repository's `docs/evidence/SELFHOSTING_2026-10-23.md` (on CNS `main`), with the run records beside it, in https://github.com/wking53214/CNS. For Burnish it records two runs, each ending `ACCEPT`: one on commit `cd17eec` (0.3.11) and one on commit `c23ed87` (0.3.12), both with 7 declined-check gaps and 38 Ghost findings standing, none new. The README section the circuit kept was Burnish's own generated section, and nobody reviewed it. The same record shows the first run over SWIZZLE and JUDGE ending `FINISH_REJECTED` because this repository's finisher wrote the suite's pass count into their READMEs, which their own tests forbid; that was fixed in Burnish 0.3.12, and both ended `ACCEPT` on the re-run.
 
-What the record does not mean: an `ACCEPT` here carries 7 gaps, the Ghost checks that are declined by design (`mutate`, `kernel`, `structure`, `tests`, `project`, `secrets` and `correlate`). It does not mean there are no secrets, no weak tests, no mutation survivors and no structural problems, and the Judge accepted with Ghost findings still standing because it measures only that none are new. The record also does not cover this commit or Warden 0.13.10 (a dated statement: Warden has moved on since).
+What the record does not mean: an `ACCEPT` here carries 7 gaps, the Ghost checks that are declined by design (`mutate`, `kernel`, `structure`, `tests`, `project`, `secrets` and `correlate`) in that record; a run today declines eight, because ghost_tools 1.10.11 also lists `ledger` as declined. It does not mean there are no secrets, no weak tests, no mutation survivors and no structural problems, and the Judge accepted with Ghost findings still standing because it measures only that none are new. The record also does not cover this commit or Warden 0.13.10 (a dated statement: Warden has moved on since).
 
 ## Ceilings code cannot fix
 

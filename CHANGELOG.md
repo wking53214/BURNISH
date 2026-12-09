@@ -3,8 +3,8 @@
 All notable changes to Burnish are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Releases of this version are not tagged yet: tagging is the
-owner's decision and has not been made. A tag named `v0.10.0` does exist, left over from the earlier Streamline numbering
-before the rename; it is higher than 0.3.x and does not correspond to any version recorded here. The links at the foot of
+owner's decision and has not been made. Tags named `v0.10.0`, `v0.3.20` and `v0.3.27` do exist, left over from the earlier Streamline numbering
+before the rename; none of them corresponds to a version recorded here. The links at the foot of
 this file therefore point at commits (compare views between them), not at tags. Each version's link ends at the last commit
 before the commit that sets that version, which cannot name itself. The `[Unreleased]` link is a compare view that starts at
 the commit that set the latest version and ends at the head commit the link names; a commit cannot name itself, so it lags

@@ -35,6 +35,8 @@ failure here means the README does not do its job.
 | `RM-CONTRIB` | Contributing, with a stance | Nobody can tell if help is wanted. | Standard Readme spec; Make a README |
 | `RM-LIMITS` | Says what it will not do | It reads as a brochure: no limits are admitted. | Art of README (be objective) |
 
+`RM-LIMITS` is a heading match: it checks for a heading that matches a fixed pattern, not for what the section says.
+
 **Strong.** What separates a competent README from a forgettable one.
 
 | ID | Rule | The critic says when it fails | Source |
