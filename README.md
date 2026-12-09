@@ -27,7 +27,7 @@ Burnish is a Python checker with written standards for Rust and C++23. It is a w
 - **Depended on by.** UNKNOWN (not inspected here).
 - **Fail behavior.** Commands fail closed: a missing or unreadable path exits 2 with a reason, and a report nobody received is not a success. Weaker spots are under Known defects, for example the critics find claims by phrasing and the test-count check misses some wordy counts.
 
-EXECUTED 2026-11-18 at `1943a12` (`main`), Python 3.13, in a fresh environment after `pip install -e ".[dev]"`: `pytest` gave 663 passed, 0 failed, none skipped, once with this README and once with the README as it was before this section was added. `ruff check .`, `mypy`, `burnish check .`, `burnish critic .` and `burnish readme-critic . --tier over-the-top` each exit 0. The same count was recorded on 2026-11-15 at `6326fb1`, when only the four document-checking test files were re-run after the edit. Not run: CI on GitHub, Python 3.11 and 3.12, the Rust and C++ jobs.
+EXECUTED 2026-11-18 at `1943a12` (`main`), Python 3.13, in a fresh environment after `pip install -e ".[dev]"`: `pytest` gave 663 passed, 0 failed, none skipped, once with this README and once with the README as it was before this section was added. That count is from 2026-11-18 and is out of date: the suite has grown, and a run at `0a27f72` on 2026-12-09 gave 1570 passed, 0 failed, none skipped. `ruff check .`, `mypy`, `burnish check .`, `burnish critic .` and `burnish readme-critic . --tier over-the-top` each exit 0. The same count was recorded on 2026-11-15 at `6326fb1`, when only the four document-checking test files were re-run after the edit. Not run: CI on GitHub, Python 3.11 and 3.12, the Rust and C++ jobs.
 
 ## Why it exists
 
