@@ -12,6 +12,12 @@ the true head by the commit that last wrote it.
 
 ## [Unreleased]
 
+## [0.5.29] - 2026-12-21, not tagged
+
+### Changed
+
+- The Warden pin moves from `2a0de6da1a1c6e1bd4e4f2afbdc6d7ca4e418fcd` to `cfb7c7270eca2c2a2e74c4c53f272361a416cf26` (Warden 1.1.0 to 1.2.0, CNS `v4.4.0` at both; the new one is the commit Warden's tag `v1.2.0` is on, whose signed run record also covers the receipt's approver key fingerprint and final verdict), in `pyproject.toml`, whose pin comment now says Warden 1.2.0. Reason: JUDGE moves to `cfb7c72` and the stack moves to one Warden again. No Burnish code changed.
+
 ## [0.5.28] - 2026-12-14, not tagged
 
 ### Changed
@@ -1006,7 +1012,8 @@ changing the section. Nothing else about them changed.
 - The criteria as data, the Python checker (eight rules), the README standard and critic, and reference exemplars in
   Python, Rust and C++23 that read one file of test vectors.
 
-[Unreleased]: https://github.com/wking53214/Burnish/compare/1275b6bd7a48a907a3bd4e5ce773d6a11ad5b3c3...1275b6bd7a48a907a3bd4e5ce773d6a11ad5b3c3
+[Unreleased]: https://github.com/wking53214/Burnish/compare/c0e7cb1249cad0e01cb5e02309b2cc2cbadf916c...c0e7cb1249cad0e01cb5e02309b2cc2cbadf916c
+[0.5.29]: https://github.com/wking53214/Burnish/compare/1275b6bd7a48a907a3bd4e5ce773d6a11ad5b3c3...c0e7cb1249cad0e01cb5e02309b2cc2cbadf916c
 [0.5.28]: https://github.com/wking53214/Burnish/compare/16284f03637e694bbfa7227a51ac55c0a861213a...1275b6bd7a48a907a3bd4e5ce773d6a11ad5b3c3
 [0.5.27]: https://github.com/wking53214/Burnish/compare/7b37ca51d1e1517246471fd60d1c15f46a3a67d9...16284f03637e694bbfa7227a51ac55c0a861213a
 [0.5.26]: https://github.com/wking53214/Burnish/compare/9b23a97e28f958ddb958e4d70969c25f3d8c9c95...7b37ca51d1e1517246471fd60d1c15f46a3a67d9
