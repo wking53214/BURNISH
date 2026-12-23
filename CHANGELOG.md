@@ -16,7 +16,7 @@ the true head by the commit that last wrote it.
 
 ### Changed
 
-- The CNS pin moves from `v4.4.0` to `v4.5.1` (`37e336a9ce82f34c26e4e4d7d9ae9666596b5604`, a lightweight tag; the `cns` package is the same in both but for its version string) and the Warden pin from `cfb7c7270eca2c2a2e74c4c53f272361a416cf26` to `359e433b24e2d4bace6a00765c99bfcdf42b9cbe`, the Warden commit that moves its own CNS pin to `v4.5.1`, two commits after its tag `v1.2.0` (still Warden 1.2.0, no Warden code changed), both in `pyproject.toml` and the tests that state the pin. The two move together because pip refuses two different `cns` pins in one install. No Burnish code changed.
+- The CNS pin moves from `v4.4.0` to `v4.5.1` (`37e336a9ce82f34c26e4e4d7d9ae9666596b5604`, a lightweight tag; the `cns` package is the same in both but for its version string) and the Warden pin from `cfb7c7270eca2c2a2e74c4c53f272361a416cf26` to `2911c4719c6559ef341c0613d1abdbcda4d88494`, the Warden commit that moves its own CNS pin to `v4.5.1`, three commits after its tag `v1.2.0` (still Warden 1.2.0, no Warden code changed), both in `pyproject.toml` and the tests that state the pin. The two move together because pip refuses two different `cns` pins in one install. No Burnish code changed.
 
 ## [0.5.29] - 2026-12-21, not tagged
 
