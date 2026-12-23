@@ -41,7 +41,7 @@ burnish = "burnish.cli:run"
 finisher = [
     "warden @ git+https://github.com/wking53214/Warden.git@2911c4719c6559ef341c0613d1abdbcda4d88494",  # Warden 1.2.0
 ]
-dev = ["burnish[finisher]", "pytest>=8", "ruff~=0.17", "mypy~=2.4"]
+dev = ["burnish[finisher]", "pytest>=8", "ruff==0.17.8", "mypy~=2.4"]
 
 [tool.setuptools]
 packages = ["burnish", "burnish.verify"]
