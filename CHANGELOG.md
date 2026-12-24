@@ -12,6 +12,13 @@ the true head by the commit that last wrote it.
 
 ## [Unreleased]
 
+## [0.5.31] - 2026-12-23, not tagged
+
+### Changed
+
+- The Warden pin moves from `2911c4719c6559ef341c0613d1abdbcda4d88494` to `1a2bd3bc3646b987da368d8a4f03d2fc0716d1e5`, the commit Warden's tag `v1.3.0` is on (Warden 1.3.0, CNS `v4.5.1` at both). 1.3.0 can have the Judge's evidence signed through SIGNET and have the Judge check it first; both are off unless asked for. Changed in `pyproject.toml`; no Burnish code changed.
+- The `dev` extra pins ruff to `0.17.8`, the version CI already resolved to, so a new ruff release cannot fail CI on unchanged code (merged earlier the same day as pull request #81, recorded here).
+
 ## [0.5.30] - 2026-12-23, not tagged
 
 ### Changed
@@ -1018,7 +1025,8 @@ changing the section. Nothing else about them changed.
 - The criteria as data, the Python checker (eight rules), the README standard and critic, and reference exemplars in
   Python, Rust and C++23 that read one file of test vectors.
 
-[Unreleased]: https://github.com/wking53214/Burnish/compare/d5add5f2bd663002e73a27ed8b47a35dd6f4ed16...d5add5f2bd663002e73a27ed8b47a35dd6f4ed16
+[Unreleased]: https://github.com/wking53214/Burnish/compare/28a7299ecb562d3cc75dcd1d87ef9c6bedd47243...28a7299ecb562d3cc75dcd1d87ef9c6bedd47243
+[0.5.31]: https://github.com/wking53214/Burnish/compare/d5add5f2bd663002e73a27ed8b47a35dd6f4ed16...28a7299ecb562d3cc75dcd1d87ef9c6bedd47243
 [0.5.30]: https://github.com/wking53214/Burnish/compare/c0e7cb1249cad0e01cb5e02309b2cc2cbadf916c...d5add5f2bd663002e73a27ed8b47a35dd6f4ed16
 [0.5.29]: https://github.com/wking53214/Burnish/compare/1275b6bd7a48a907a3bd4e5ce773d6a11ad5b3c3...c0e7cb1249cad0e01cb5e02309b2cc2cbadf916c
 [0.5.28]: https://github.com/wking53214/Burnish/compare/16284f03637e694bbfa7227a51ac55c0a861213a...1275b6bd7a48a907a3bd4e5ce773d6a11ad5b3c3
