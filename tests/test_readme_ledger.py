@@ -108,9 +108,9 @@ def test_the_rust_release_the_readme_names_is_the_toolchain_file_release():
 
 def test_the_readme_names_the_cns_pin_the_dependency_line_has():
     cns = next(dep for dep in PYPROJECT["project"]["dependencies"] if dep.startswith("cns @"))
-    assert cns.endswith("@v4.5.1")
-    assert "from `v1.9.0` to `v2.0.0`" in README and "(`@v4.5.1`)" in README
-    assert "37e336a9ce82f34c26e4e4d7d9ae9666596b5604" in (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert cns.endswith("@v5.0.0")
+    assert "from `v1.9.0` to `v2.0.0`" in README and "(`@v5.0.0`)" in README
+    assert "728eda653956865dd3032104d355780191fae8de" in (ROOT / "pyproject.toml").read_text(encoding="utf-8")
 
 
 def test_the_stack_doc_does_not_call_the_public_cns_repository_private():
