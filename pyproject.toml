@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "burnish"
-version = "0.5.31"
+version = "0.5.32"
 description = "What makes code beautiful, written down, checked, and applied to itself"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -28,7 +28,7 @@ classifiers = [
 # (`burnish finish`), so it is the `finisher` extra; it is pinned to a full commit, never to a branch or a movable tag,
 # with the release the commit corresponds to in the comment on its line. To bump: see "Bumping the Warden pin" in README.md.
 dependencies = [
-    "cns @ git+https://github.com/wking53214/CNS.git@v4.5.1",  # v4.5.1 = 37e336a9ce82f34c26e4e4d7d9ae9666596b5604
+    "cns @ git+https://github.com/wking53214/CNS.git@v5.0.0",  # v5.0.0 = 728eda653956865dd3032104d355780191fae8de
 ]
 
 [project.urls]
@@ -39,7 +39,7 @@ burnish = "burnish.cli:run"
 
 [project.optional-dependencies]
 finisher = [
-    "warden @ git+https://github.com/wking53214/Warden.git@1a2bd3bc3646b987da368d8a4f03d2fc0716d1e5",  # Warden 1.3.0
+    "warden @ git+https://github.com/wking53214/Warden.git@b5f2b99f9e6cdc471cb4582964f5ea1dc63bbabf",  # Warden 1.4.1
 ]
 dev = ["burnish[finisher]", "pytest>=8", "ruff==0.17.8", "mypy~=2.4"]
 
