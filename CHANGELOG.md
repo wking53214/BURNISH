@@ -17,6 +17,7 @@ the true head by the commit that last wrote it.
 ### Changed
 
 - The CNS pin moves from `v4.5.1` to `v5.0.0` (`728eda653956865dd3032104d355780191fae8de`, a lightweight tag; the breaking changes are in `cns_composition`, and the `cns` package is the same in both but for its version string) and the Warden pin from `1a2bd3bc3646b987da368d8a4f03d2fc0716d1e5` to `b5f2b99f9e6cdc471cb4582964f5ea1dc63bbabf`, the Warden commit that moves its own CNS pin to `v5.0.0` (Warden 1.4.1, after its tag `v1.4.1`; Warden's code is that of 1.3.0 but for the version string). The two move together because pip refuses two different `cns` pins in one install. Changed in `pyproject.toml` and the tests that state the pin; no Burnish code changed.
+- The Warden pin moves from `b5f2b99f9e6cdc471cb4582964f5ea1dc63bbabf` to `e777d6504f966604eea4fc1077a526567736250b` (still Warden 1.4.1), the Warden commit that moves its own ghost_tools pin from `f2ec2f1` (1.11.0) to `6df7689` (1.12.0). Warden's code and its CNS pin (`v5.0.0`) are the same; what Ghost reports inside a Warden run changes (the numbers are in Warden's changelog).
 
 ## [0.5.31] - 2026-12-23, not tagged
 
